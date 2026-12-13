@@ -1,0 +1,32 @@
+{
+  "name": "weddingmath",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "jest --ci",
+    "test:coverage": "jest --coverage"
+  },
+  "dependencies": {
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "stripe": "^23.3.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.1",
+    "jest": "^30.5.2",
+    "tailwindcss": "4.3.3",
+    "ts-jest": "^29.4.15",
+    "typescript": "^5"
+  }
+}

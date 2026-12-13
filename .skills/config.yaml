@@ -1,0 +1,59 @@
+# WeddingMath — .skills system config.
+# Fill every value when adopting this template, then delete
+# this comment block. Every value below should trace to a real repo file.
+
+project: weddingmath
+version: 0.1.0
+root_index: SKILLS.md
+config: .skills/config.yaml
+
+sources:
+  - SKILLS.md
+  - CONTRIBUTING.md
+  - README.md
+  - package.json # e.g. package.json, pyproject.toml, go.mod
+  - jest.config.ts # e.g. jest.config.ts
+  - eslint.config.mjs # e.g. eslint.config.mjs
+
+paths:
+  rules:
+    - .skills/rules/coding-standards.md
+    - .skills/rules/testing-guidelines.md
+    - .skills/rules/security-rules.md
+  agents:
+    - .skills/agents/code-reviewer.md
+    - .skills/agents/test-generator.md
+    - .skills/agents/refactor-specialist.md
+    - .skills/agents/security-auditor.md
+  prompts:
+    - .skills/prompts/adr-generator.prompt.md
+    - .skills/prompts/bug-analysis.prompt.md
+    - .skills/prompts/skills/weddingmath.md
+  docs:
+    - SKILLS.md
+    - CONTRIBUTING.md
+    - README.md
+    - CHANGELOG.md
+    - docs/adr/
+    - docs/architecture/
+    - docs/guides/
+    - docs/runbooks/
+
+gates:
+  # All must pass before submitting. Adjust to the repo's real gates.
+  - command: npm test
+    note: Calculators are pure functions with unit tests including edge and error cases.
+  - command: npm run build
+    note: production build must compile cleanly
+  - command: npm run lint
+    note: errors fail, warnings do not
+
+schedules: [] # cron/CI schedules, quoted verbatim with source file, e.g.
+  # - path: /api/cron/sync-pricing
+  #   schedule: "13 7 * * *"
+  #   source: vercel.json
+
+protected: [] # paths with do-not-touch rules, e.g.
+  # - path: src/lib/welcome-books.server.ts
+  #   rule: Do not touch content. Server-only by design; contains a real
+  #     credential. Rotation is the owner's decision.
