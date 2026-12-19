@@ -45,7 +45,8 @@ assistants:
     skills_dir: .claude/skills
     agents_dir: .claude/agents
   gemini:
-    enabled: false
+    enabled: true
+    adapter: GEMINI.md
   # No skills_dir: AGENTS.md points at the originals, so there is no second copy.
   agents_md:
     enabled: true

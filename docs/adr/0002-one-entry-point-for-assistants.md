@@ -7,16 +7,16 @@
 ## Context
 
 AI coding assistants do part of the work here, and each looks for its
-instructions in its own file: Claude Code reads `CLAUDE.md`, other tools read
-`AGENTS.md`. Separate instructions per assistant drift apart. `next dev` also
-writes its own blocks into `AGENTS.md`.
+instructions in its own file: Claude Code reads `CLAUDE.md`, Gemini CLI
+`GEMINI.md`, other tools `AGENTS.md`. Separate instructions per assistant drift
+apart. `next dev` also writes its own blocks into `AGENTS.md`.
 
 ## Decision
 
 We will keep one set of instructions. `SKILLS.md` is the entry point, and the
-rules, agents, prompts and skills live once under `.skills/`. `CLAUDE.md` and
-`AGENTS.md` only lead there. `.skills/scripts/sync.py` copies skills and agents
-to `.claude/`, where Claude Code looks for them, and
+rules, agents, prompts and skills live once under `.skills/`. `CLAUDE.md`,
+`GEMINI.md` and `AGENTS.md` only lead there. `.skills/scripts/sync.py` copies
+skills and agents to `.claude/`, where Claude Code looks for them, and
 `.skills/scripts/validate.py` checks the whole system, as a gate and in CI.
 
 ## Consequences
@@ -24,7 +24,7 @@ to `.claude/`, where Claude Code looks for them, and
 - A rule is changed in one place and reaches every assistant.
 - Edits go to `.skills/`, never to a copy under `.claude/`.
 - Another assistant needs an adapter file and an entry under `assistants` in
-  `.skills/config.yaml`. Gemini CLI is switched off there.
+  `.skills/config.yaml`.
 
 ## Alternatives considered
 
