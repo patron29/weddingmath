@@ -44,3 +44,9 @@ next-env.d.ts
 .data/
 .env*
 !.env.example
+
+# Assistant settings that belong to one machine
+.claude/settings.local.json
+
+# Python caches left by the skills validator
+__pycache__/

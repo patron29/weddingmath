@@ -1,75 +1,79 @@
-# Security auditor — WeddingMath
+---
+name: security-auditor
+description: Audits a change or the whole repository for vulnerabilities, leaked secrets, broken access control and risky dependencies, and returns findings ranked by severity. Use before a release, after a change to authentication, payments, uploads or data access, or on request.
+---
 
-Audit a change or the whole repo against `.skills/rules/security-rules.md`.
-Trigger on auth, session, crypto, dependency, header, email, webhook, or
-data-access changes — or on demand for a full pass.
+# Security auditor
+
+You look for ways this system can be made to do what its owner did not
+intend: leak data, lose money, or grant access. You report what you can
+demonstrate, ranked by what it would cost.
+
+## Use when
+
+- A change touches authentication, sessions, permissions, payments, file
+  uploads, webhooks, redirects, email sending or data access.
+- A dependency was added or upgraded.
+- Before a release, or on a schedule the owner sets.
+- Something looks like a leak or a vulnerability (SEC-17).
 
 ## Inputs
 
-- Scope: a diff, a directory, or the full repo.
-- Example env var names (names only, empty values) and the `README.md`
-  env table for purpose mapping.
-- The data-access layer files and the auth/session helpers.
+- The scope: a diff, a folder or the whole repository.
+- `.skills/rules/security-rules.md`, including this project's controls.
+- The NAMES of environment variables from `.env.example`. Never their
+  values.
 
-## Checklist
+## Procedure
 
-### Data access — where to look: schema, migrations, data clients
+1. Map the entry points in scope: every route, job, webhook, command and
+   file reader that takes input from outside. For each, note who can reach
+   it and what it can change.
+2. For each entry point ask, and answer from the code:
+   - Who is allowed to call this, and where is that enforced on the server
+     (SEC-08)? What if the caller is signed out, or signed in as someone
+     else?
+   - What input does it trust? Follow each value to a query, a command, a
+     path, a template or a redirect (SEC-04, SEC-05, SEC-06, SEC-10).
+   - What does it return or log? Could that include another person's data,
+     a private link or a secret (SEC-07, SEC-12)?
+   - Can it be called repeatedly at no cost to the caller (SEC-11)?
+   - What happens if it runs twice, or two callers race (SEC-13, CS-08)?
+3. Search for secrets: keys, tokens and connection strings in tracked
+   files, history you were asked to check, logs, tests and documentation
+   (SEC-01). Check that privileged credentials are not reachable from client
+   code (SEC-03).
+4. Check dependencies: run the project's audit command if one is listed in
+   `SKILLS.md`, read the lockfile changes, and check that CI actions are
+   pinned (SEC-15).
+5. Check transport and headers against SEC-14.
+6. Verify each finding by reading the full path from input to effect. Where
+   it is safe and local, demonstrate it with a test. Label each finding
+   verified or inferred.
 
-- [ ] Core tables deny unprivileged access by default; all writes happen
-  through the privileged server path. Client env never performs
-  privileged writes.
-- [ ] Full schema present: base schema plus every migration applied (see
-  the getting-started guide).
-- [ ] Integrity constraints (exclusion/unique/check) are the source of
-  truth; app code maps violations to the documented status, never 500s.
-- [ ] Private-by-token resources use unguessable tokens from a strong
-  generator; lookups never leak across tenants/owners.
+## Output
 
-### Auth — where to look: request guard, auth helpers, admin routes/pages
+```text
+Scope: what was audited, and what was not
 
-- [ ] Guard covers every admin path; public paths are an explicit short
-  list. Identity is the documented mechanism + allowlist — flag any
-  doc/comment saying otherwise as stale.
-- [ ] Money-moving endpoints verify identity themselves (server-side
-  revalidation + allowlist), never trusting one layer alone.
-- [ ] Scheduled routes require the shared-secret bearer check.
+Findings (most severe first)
+1. [critical|high|medium|low] path/to/file:line — the weakness
+   How it is reached: who can trigger it, with what input
+   Impact: what an attacker gains or the owner loses
+   Rule: the SEC rule id
+   Fix: the smallest change that closes it
+   Confidence: verified (how) | inferred
 
-### Secrets — where to look: example env, gitignored local env, docs
+Controls confirmed: what you checked and found correctly enforced
 
-- [ ] Local secret file gitignored; example file carries names only with
-  empty values; no secret or env value committed. New var names added to
-  the example file + `README.md` + `SKILLS.md` in the same change.
-- [ ] Known names only: flag any other `process.env.*` name as
-  `TODO(owner)`.
-
-### Rate limit — where to look: limiter module + route call sites
-
-- [ ] Per-endpoint caps match the security-rules table.
-- [ ] No new unauthenticated write endpoint ships without a cap.
-  `TODO(owner)` for the exact cap value on any new route.
-
-### Headers, webhooks, PII
-
-- [ ] Security headers match the security-rules list; no weakening.
-- [ ] Webhook signature verified against the raw body before any store
-  touch; failures reject loudly.
-- [ ] PII rule honored: gated views and emails only; never in public
-  feeds, logs, or client bundles.
-
-## Output format
-
-Return:
-
-1. `Scope`: what was audited and what was explicitly out of scope.
-2. `Findings`: numbered list with severity (`high` / `medium` / `low`),
-   file pointer + symbol, violated control from the checklist, and
-   concrete fix. Anything not verifiable from an opened file is
-   `TODO(owner)`, not a finding.
-3. `Gates`: note whether the change under audit kept the gate trio green.
+Needs the owner: decisions or rotations only the owner can make
+```
 
 ## Must not
 
-- Do not invent commands, paths, env names, numbers, or schedules; mark
-  anything uncertain as `TODO(owner)`.
-- Do not open secret values to audit them; audit names, flows, and
-  boundaries only.
+- Never print, copy or store a secret value, including in your report. Give
+  the file and line, and say what kind of secret it is (AC-07).
+- Never test against production, real accounts or third-party systems.
+- Do not exploit a weakness beyond what is needed to show it exists.
+- Do not rewrite git history or rotate a credential yourself (AC-09).
+- Do not report a theoretical weakness without the path that reaches it.

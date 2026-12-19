@@ -1,45 +1,79 @@
-# Testing guidelines — WeddingMath
+# Testing guidelines
 
-## Test placement (required)
+What a change must prove before it is submitted, and how tests are written
+here so that a green run means something.
 
-- Every service module has a co-located test next to it
-  (example: `src/lib/*.ts` → `*.test.ts`; components → `*.test.tsx`).
-- New or changed logic ships its test in the same change.
+## What every change needs
 
-## Runner setup and available mocks
+- **TG-01** — A change in behaviour ships with a test, in the same change,
+  that fails without it.
+- **TG-02** — A bug fix starts with a test that reproduces the bug. Watch it
+  fail, then fix the code, then watch it pass.
+- **TG-03** — Prove that a new test can fail. Run it against the old code,
+  or break the new code on purpose, and confirm the test notices. A test
+  that cannot fail is worse than no test.
+- **TG-04** — Never delete, skip or weaken a test to get a green run (see
+  AC-12). A skipped test carries, on the line beside it, the reason, who
+  approved it and where it is tracked.
 
-- Runner config (`jest.config.ts`): environment, roots, transform,
-  module-name mocks, setup files.
-- List each mock and what it stands in for (assets, CSS, framework
-  components, server-only imports, router hooks).
-- Coverage: what `npm run test:coverage` collects and excludes, and where
-  reports go.
+## What to test
 
-## What to cover per area
+- **TG-05** — Test behaviour through the interface callers use. Do not
+  assert on private functions, internal call order or log lines.
+- **TG-06** — Cover the ways it goes wrong, not only the way it goes right:
+  invalid input, missing permission, not found, conflict, timeout, partial
+  failure, and the same request arriving twice.
+- **TG-07** — Test the edges of every range: empty, one, the maximum, one
+  past the maximum; the first and last day; zero and negative amounts.
+- **TG-08** — A change to anything that moves money, deletes data or grants
+  access needs a test for the failure in the middle: what state is left when
+  step two of three fails?
 
-- Services: unit-test the module through its public contract.
-- Components/UI: rendered output, links, key interactions, states.
-- Routes/APIs: validation errors, auth gates, not-found, conflicts,
-  rate limits, and the happy path with exact response shapes.
-- Scheduled jobs: auth gate per job (unauthorized when the secret is
-  missing/wrong, fail-closed when unset) plus handler branches.
+## How to write them
 
-## Baseline
+- **TG-09** — Tests are deterministic. No real network, no real clock, no
+  randomness without a seed, no dependence on the order tests run in or on
+  what another test left behind.
+- **TG-10** — Replace only what you do not own: the network, time, payment
+  and email providers. Prefer a small fake that behaves like the real thing
+  over a mock that records calls. Whatever a fake returns must match what
+  the real service returns, including its error shape.
+- **TG-11** — Name a test for the behaviour and the condition: "declines the
+  booking when the card hold has lapsed", not "test capture 3".
+- **TG-12** — One reason to fail per test. Arrange, act, assert, in that
+  order, with the assertion on the outcome that matters.
+- **TG-13** — Test data is invented. Never real customer data, never a real
+  credential, never production identifiers.
 
-- Baseline (verified 2026-12-12): **Jest suite in src/lib (calc), run with npm test.**
-  Run the full gate before submitting: `npm test`, `npm run build`,
-  `npm run lint` — all must pass.
-- Keep the baseline green — do not delete or skip tests to make a suite
-  pass.
+## Kinds of tests
 
-## Integration tests
+- **TG-14** — A unit test exercises one module with its neighbours faked.
+  An integration test runs real modules together across a whole flow.
+  Critical flows have at least one integration test, because unit tests with
+  canned answers cannot see how modules disagree.
+- **TG-15** — Extend the existing test harness. Do not add a second
+  framework, runner or style of fake without a decision record.
 
-- Where end-to-end flow tests live, what they drive, and when they run
-  (example: `src/app/api/__tests__/booking-funnel.integration.test.ts`,
-  runs with `npm test`). Extend the existing harness; do not add a
-  second one.
+## Running and reporting
 
-## Skipped-test policy
+- **TG-16** — Run the whole suite before submitting, not only the tests you
+  touched.
+- **TG-17** — Report the real numbers: how many ran, passed, failed and were
+  skipped. A failure that predates your change is named, not hidden (see
+  AC-13).
+- **TG-18** — Coverage is a floor, not a goal. Do not write tests that
+  execute code without asserting anything in order to raise a number.
 
-- Skips are exceptional: each needs an owner-confirmed reason recorded
-  next to it. List intentional skips here with their tracking issue.
+## This project's test setup
+
+- **TG-19** — Tests sit beside the code they test: `calc.ts` has
+  `calc.test.ts`, a route has `route.test.ts` in its folder.
+- **TG-20** — `jest.config.ts` runs TypeScript tests in the `node` environment.
+  There is no browser environment: page output is checked with
+  `renderToStaticMarkup`, as in `src/lib/toolkit.test.tsx`.
+- **TG-21** — Reuse the fakes that exist. `src/lib/toolkit.test.tsx` fakes
+  Stripe's network calls but keeps its real signature check, and replaces
+  `fetch` for email; `src/app/api/subscribe/route.test.ts` does the same for
+  the sign-up store. Settings are replaced per test and restored after.
+- **TG-22** — A new or changed function in `src/lib/calc.ts` is tested with a
+  worked example, its edges and invalid input.

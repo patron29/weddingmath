@@ -1,59 +1,169 @@
-# WeddingMath — .skills system config.
-# Fill every value when adopting this template, then delete
-# this comment block. Every value below should trace to a real repo file.
+# .skills/config.yaml — workspace, API and model configuration, and the index
+# of everything the agent system contains.
+#
+# Checked by: python3 .skills/scripts/validate.py
+# Format: a plain subset of YAML (see .skills/README.md, "The config file").
+# Quote any value that contains ": ", starts with a symbol, or looks like a
+# date, a time or yes/no.
 
-project: weddingmath
-version: 0.1.0
-root_index: SKILLS.md
-config: .skills/config.yaml
+schema_version: 2
 
-sources:
-  - SKILLS.md
-  - CONTRIBUTING.md
-  - README.md
-  - package.json # e.g. package.json, pyproject.toml, go.mod
-  - jest.config.ts # e.g. jest.config.ts
-  - eslint.config.mjs # e.g. eslint.config.mjs
+# --- The scaffold itself -----------------------------------------------------
+scaffold:
+  name: agentic-scaffold
+  version: 2.1.0
+  # template: this is the scaffold, waiting to be installed into a project.
+  # adopted:  this is a real project. No placeholder or example may remain.
+  mode: adopted
+  adopted_on: "2026-12-19"
+  adopted_from_version: "2.1.0"
 
-paths:
+# --- Workspace ---------------------------------------------------------------
+workspace:
+  name: "WeddingMath"
+  slug: "weddingmath"
+  description: "Free wedding budget calculators for couples, plus the paid Wedding Budget Toolkit"
+  stack: "Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Stripe and Jest"
+  owner: "the repository owner"
+  default_branch: main
+  # The one file every assistant reads first.
+  entry_point: SKILLS.md
+  source_dirs: [src]
+  # Tests sit beside the code they test.
+  test_dirs: [src]
+
+# --- Assistants --------------------------------------------------------------
+# Each assistant reads its own adapter file, which sends it to the entry
+# point. Skills and agents are copied from .skills/ into the folders an
+# assistant searches: run python3 .skills/scripts/sync.py after editing one.
+# Set enabled to false for an assistant the project does not use, then delete
+# its adapter file and copied folders.
+assistants:
+  claude:
+    enabled: true
+    adapter: CLAUDE.md
+    skills_dir: .claude/skills
+    agents_dir: .claude/agents
+  gemini:
+    enabled: false
+  # No skills_dir: AGENTS.md points at the originals, so there is no second copy.
+  agents_md:
+    enabled: true
+    adapter: AGENTS.md
+
+# --- API ---------------------------------------------------------------------
+# NAMES of the environment variables that hold credentials. Never values.
+# Every name here must also appear in .env.example with an empty value.
+api:
+  # The download link counts: whoever has it has the product.
+  credential_env_vars: [STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, TOOLKIT_DOWNLOAD_URL, RESEND_API_KEY, KV_REST_API_TOKEN]
+
+# --- Models ------------------------------------------------------------------
+# Which model to use for which kind of work. Leave a role empty to use the
+# assistant's own default. Pin an exact model id only when a task needs
+# repeatable behaviour, and note the date you checked the id still exists.
+models:
+  default: ""
+  # A review is worth more from a different model than the one that wrote
+  # the change.
+  review: ""
+  # Bulk, low-risk work such as searches and mechanical edits.
+  fast: ""
+
+# --- Registry ----------------------------------------------------------------
+# Everything listed here must exist, and every rule, agent, prompt and skill
+# on disk must be listed here and linked from the entry point.
+registry:
   rules:
-    - .skills/rules/coding-standards.md
-    - .skills/rules/testing-guidelines.md
-    - .skills/rules/security-rules.md
+    - path: .skills/rules/agent-conduct.md
+      prefix: AC
+    - path: .skills/rules/coding-standards.md
+      prefix: CS
+    - path: .skills/rules/testing-guidelines.md
+      prefix: TG
+    - path: .skills/rules/security-rules.md
+      prefix: SEC
+    - path: .skills/rules/documentation.md
+      prefix: DOC
   agents:
     - .skills/agents/code-reviewer.md
-    - .skills/agents/test-generator.md
-    - .skills/agents/refactor-specialist.md
     - .skills/agents/security-auditor.md
   prompts:
     - .skills/prompts/adr-generator.prompt.md
     - .skills/prompts/bug-analysis.prompt.md
-    - .skills/prompts/skills/weddingmath.md
+    - .skills/prompts/session-handoff.prompt.md
+    - .skills/prompts/session-resume.prompt.md
+  skills:
+    - .skills/prompts/skills/skill-authoring
+    - .skills/prompts/skills/verify-change
+    - .skills/prompts/skills/dependency-upgrade
   docs:
-    - SKILLS.md
-    - CONTRIBUTING.md
     - README.md
+    - CONTRIBUTING.md
     - CHANGELOG.md
-    - docs/adr/
-    - docs/architecture/
-    - docs/guides/
-    - docs/runbooks/
+    - docs/adr/README.md
+    - docs/adr/template.md
+    - docs/runbooks/handoffs/README.md
+    - docs/runbooks/handoffs/template.md
 
+# --- Commands ----------------------------------------------------------------
+# The exact command lines. SKILLS.md must show each gate command exactly as
+# written here. Use "" for a command the project does not have.
+commands:
+  install: "npm ci"
+  dev: "npm run dev"
+  test: "npm test"
+  lint: "npm run lint"
+  build: "NEXT_PUBLIC_SITE_URL=http://localhost:3000 npm run build"
+  # Needs the files a build generates, so it runs after build, as in CI.
+  types: "npx tsc --noEmit"
+  skills: python3 .skills/scripts/validate.py
+
+# Every gate must pass before a change is submitted. Each names a command above.
 gates:
-  # All must pass before submitting. Adjust to the repo's real gates.
-  - command: npm test
-    note: Calculators are pure functions with unit tests including edge and error cases.
-  - command: npm run build
-    note: production build must compile cleanly
-  - command: npm run lint
-    note: errors fail, warnings do not
+  - test
+  - lint
+  - build
+  - types
+  - skills
 
-schedules: [] # cron/CI schedules, quoted verbatim with source file, e.g.
-  # - path: /api/cron/sync-pricing
-  #   schedule: "13 7 * * *"
-  #   source: vercel.json
+# --- Protected paths ---------------------------------------------------------
+# Files an agent must not change without the stated condition. Check this list
+# before every edit (rule AC-03).
+protected:
+  - path: .env.example
+    rule: Names only, with empty values. The local site address is the one default.
+  - path: docs/adr/0001-record-architecture-decisions.md
+    rule: Accepted decision records are never edited. Write a new record that supersedes it.
+  - path: src/lib/toolkit.ts
+    rule: Decides when money is taken and who gets the product. Keep every
+      setting in REQUIRED, and keep TOOLKIT.id, which matches orders already
+      paid. Change only with a test in src/lib/toolkit.test.tsx and a second
+      opinion (AC-15).
+  - path: src/lib/toolkit-order.ts
+    rule: Releases the download link. Same condition as src/lib/toolkit.ts.
+  - path: src/app/api/checkout/route.ts
+    rule: Starts a real charge. Same condition as src/lib/toolkit.ts.
+  - path: src/app/api/stripe/webhook/route.ts
+    rule: Delivers paid orders. Keep the signature check first and an error
+      answer when delivery fails. Same condition as src/lib/toolkit.ts.
+  - path: src/lib/subscribers.ts
+    rule: Holds people's email addresses. Renaming the weddingmath:subscribers key
+      leaves the existing list behind; ask the owner first.
+  - path: AGENTS.md
+    rule: next dev rewrites the two marked Next.js blocks. Edit only the text
+      outside them.
 
-protected: [] # paths with do-not-touch rules, e.g.
-  # - path: src/lib/welcome-books.server.ts
-  #   rule: Do not touch content. Server-only by design; contains a real
-  #     credential. Rotation is the owner's decision.
+# --- Validation --------------------------------------------------------------
+validation:
+  # Longest each kind of file may be, in lines. The entry point is read at the
+  # start of every session, so it stays short and links out.
+  max_lines:
+    entry_point: 150
+    # Holds this project's own rules as well as the shared ones.
+    rule: 120
+    agent: 120
+    prompt: 100
+    skill: 200
+  # keep-a-changelog, or none if releases are recorded another way.
+  changelog: keep-a-changelog

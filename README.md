@@ -59,3 +59,8 @@ After payment the buyer sees the link on the order page and gets it by email;
 if the email fails, Stripe calls the webhook again. Orders carry the product id
 `wedding-budget-toolkit`, so one Stripe account can serve several sites. The download link is
 the same for every buyer. Try it with Stripe test keys before going live.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). AI coding assistants start at
+[`SKILLS.md`](SKILLS.md); their rules are in [`.skills/`](.skills/README.md).
