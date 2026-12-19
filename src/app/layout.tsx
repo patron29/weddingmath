@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Archivo, Fraunces } from "next/font/google";
 import Link from "next/link";
+import { siteUrl } from "@/lib/site-url";
+import { toolkitSales } from "@/lib/toolkit";
 import "./globals.css";
 
 const archivo = Archivo({
@@ -14,9 +16,9 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
-  ),
+  metadataBase: new URL(siteUrl()),
+  // "./" resolves to each page's own path.
+  alternates: { canonical: "./" },
   title: {
     default: "WeddingMath — Wedding Budget Calculators",
     template: "%s | WeddingMath",
@@ -40,15 +42,16 @@ const NAV = [
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const onSale = toolkitSales() !== null;
   return (
     <html lang="en" className={`${archivo.variable} ${fraunces.variable}`}>
       <body className="min-h-screen bg-white text-slate-900 antialiased">
         <header className="border-b border-slate-200">
-          <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-4">
             <Link href="/" className="font-display text-2xl font-semibold tracking-tight">
               Wedding<span className="text-rose-600">Math</span>
             </Link>
-            <nav className="flex items-center gap-6 text-sm font-medium">
+            <nav aria-label="Main" className="flex items-center gap-5 text-sm sm:gap-6 font-medium">
               {NAV.map((item) => (
                 <Link
                   key={item.href}
@@ -60,9 +63,9 @@ export default function RootLayout({
               ))}
               <Link
                 href="/toolkit"
-                className="bg-slate-900 px-4 py-2 text-white hover:bg-slate-700"
+                className="hidden bg-slate-900 px-4 py-2 text-white hover:bg-slate-700 sm:block"
               >
-                Get the Toolkit
+                {onSale ? "Get the Toolkit" : "Preview the Toolkit"}
               </Link>
             </nav>
           </div>
@@ -76,7 +79,7 @@ export default function RootLayout({
               </span>{" "}
               — run the numbers before you book.
             </p>
-            <nav className="flex gap-5">
+            <nav aria-label="Footer" className="flex gap-5">
               <Link href="/calculators" className="hover:text-slate-950">
                 Calculators
               </Link>

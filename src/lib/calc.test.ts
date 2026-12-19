@@ -64,7 +64,8 @@ describe("savingsPlan", () => {
     const r = savingsPlan({ goal: 30000, alreadySaved: 6000, months: 12 });
     expect(r.remaining).toBe(24000);
     expect(r.perMonth).toBe(2000);
-    expect(r.reachable).toBe(true);
+    // 12 months is 52 weeks, and 24000 / 52 = 461.54.
+    expect(r.perWeek).toBe(461.54);
   });
 
   it("treats an over-saved goal as complete", () => {

@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { BudgetCalculator } from "@/components/Calculators";
 import { SubscribeForm } from "@/components/SubscribeForm";
+import { signupsOpen } from "@/lib/subscribers";
+import { toolkitSales } from "@/lib/toolkit";
 
 export const metadata = {
   title: "WeddingMath — Wedding Budget Calculators",
@@ -27,6 +29,7 @@ const CALCS = [
 ];
 
 export default function HomePage() {
+  const onSale = toolkitSales() !== null;
   return (
     <div>
       <section className="border-b border-rose-100 bg-rose-950 text-white">
@@ -39,9 +42,11 @@ export default function HomePage() {
             true venue total, the per-guest cost, and the monthly savings that
             get you there.
           </p>
-          <div className="mt-8">
-            <SubscribeForm source="hero" />
-          </div>
+          {signupsOpen() && (
+            <div className="mt-8">
+              <SubscribeForm source="hero" />
+            </div>
+          )}
         </div>
       </section>
 
@@ -63,7 +68,7 @@ export default function HomePage() {
           <div className="mt-8 divide-y divide-slate-200 border-y border-slate-200">
             {CALCS.map((c, i) => (
               <Link key={c.href} href={c.href} className="group flex items-baseline gap-6 py-5">
-                <span className="font-display text-lg text-rose-600">{String(i + 1).padStart(2, "0")}</span>
+                <span className="font-display text-lg text-rose-700">{String(i + 1).padStart(2, "0")}</span>
                 <span className="flex-1">
                   <span className="block text-lg font-semibold group-hover:underline">{c.title}</span>
                   <span className="block text-slate-600">{c.body}</span>
@@ -82,13 +87,14 @@ export default function HomePage() {
           </h2>
           <p className="mt-3 max-w-2xl text-rose-100/80">
             Budget tracker, venue comparison sheet, vendor payment schedule,
-            guest-list cost model, and a day-of timeline. One payment, yours forever.
+            guest-list cost model, and a day-of timeline.{" "}
+            {onSale ? "One payment, yours forever." : "Not on sale yet."}
           </p>
           <Link
             href="/toolkit"
             className="mt-6 inline-block bg-rose-600 px-6 py-3 font-semibold text-white hover:bg-rose-500"
           >
-            See the Toolkit — $29
+            {onSale ? "See the Toolkit — $29" : "Preview the Toolkit"}
           </Link>
         </div>
       </section>

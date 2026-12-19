@@ -48,6 +48,10 @@ npm run test:coverage    # coverage report
 npm run lint        # lint — errors fail, warnings do not
 ```
 
+Environment variables are explained in the "Settings" section of
+[README.md](README.md). A production build needs a site address: outside
+Vercel, set `NEXT_PUBLIC_SITE_URL`.
+
 Before submitting any change, run `npm test`, `npm run build`, and
 `npm run lint` — all three must pass.
 

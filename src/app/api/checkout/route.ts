@@ -1,45 +1,43 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
-
-const TOOLKIT_PRICE_CENTS = 2900;
+import { siteUrl } from "@/lib/site-url";
+import { TOOLKIT, missingToolkitSettings, toolkitSales } from "@/lib/toolkit";
 
 /**
- * One-time Stripe Checkout for the Wedding Budget Toolkit.
- * Without STRIPE_SECRET_KEY the route returns a clear 503 so the UI can
- * offer the email list instead of pretending checkout works.
+ * One-time Stripe Checkout for the Toolkit. Refuses to take money unless
+ * everything needed to deliver the download is configured.
  */
-export async function POST(req: Request) {
-  const secret = process.env.STRIPE_SECRET_KEY;
-  if (!secret) {
+export async function POST() {
+  const sales = toolkitSales();
+  if (!sales) {
+    console.warn("[checkout] closed, missing:", missingToolkitSettings().join(", "));
     return NextResponse.json(
-      { error: "Checkout opens at launch. Join the email list to get it first." },
+      { error: "The Toolkit is not on sale yet. You have not been charged." },
       { status: 503 }
     );
   }
 
-  const siteUrl =
-    process.env.NEXT_PUBLIC_SITE_URL ?? new URL(req.url).origin;
-
   try {
-    const stripe = new Stripe(secret);
+    const base = siteUrl();
+    const stripe = new Stripe(sales.stripeKey);
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
+      metadata: { product: TOOLKIT.id },
       line_items: [
         {
           quantity: 1,
           price_data: {
             currency: "usd",
-            unit_amount: TOOLKIT_PRICE_CENTS,
+            unit_amount: TOOLKIT.priceCents,
             product_data: {
-              name: "Wedding Budget Toolkit",
-              description:
-                "Budget tracker, venue comparison, vendor payment schedule, guest-list cost model, and day-of timeline worksheets.",
+              name: TOOLKIT.name,
+              description: TOOLKIT.description,
             },
           },
         },
       ],
-      success_url: `${siteUrl}/toolkit/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${siteUrl}/toolkit`,
+      success_url: `${base}/toolkit/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${base}/toolkit`,
     });
     return NextResponse.json({ url: session.url });
   } catch (err) {

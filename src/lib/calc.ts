@@ -100,7 +100,6 @@ export interface SavingsPlanResult {
   remaining: number;
   perMonth: number;
   perWeek: number;
-  reachable: boolean;
 }
 
 /** Monthly savings needed to hit the wedding fund goal in time. */
@@ -115,8 +114,7 @@ export function savingsPlan(input: SavingsPlanInput): SavingsPlanResult {
   return {
     remaining: round2(remaining),
     perMonth: round2(perMonth),
-    perWeek: round2(perMonth / 4.33),
-    reachable: remaining === 0 || perMonth > 0,
+    perWeek: round2((perMonth * 12) / 52),
   };
 }
 

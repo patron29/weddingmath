@@ -7,6 +7,7 @@ import {
   SavingsCalculator,
 } from "@/components/Calculators";
 import { SubscribeForm } from "@/components/SubscribeForm";
+import { signupsOpen } from "@/lib/subscribers";
 
 interface CalcDef {
   title: string;
@@ -100,12 +101,14 @@ export default async function CalculatorPage({
           ))}
         </ol>
       </section>
-      <section className="mt-12 border-t border-slate-200 pt-8">
-        <h2 className="font-display text-2xl font-semibold">One budget tip a week, free</h2>
-        <div className="mt-4">
-          <SubscribeForm source={`calc-${slug}`} />
-        </div>
-      </section>
+      {signupsOpen() && (
+        <section className="mt-12 border-t border-slate-200 pt-8">
+          <h2 className="font-display text-2xl font-semibold">One budget tip a week, free</h2>
+          <div className="mt-4">
+            <SubscribeForm source={`calc-${slug}`} />
+          </div>
+        </section>
+      )}
     </div>
   );
 }

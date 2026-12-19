@@ -22,7 +22,7 @@ export default function CalculatorsIndex() {
       <div className="mt-8 divide-y divide-slate-200 border-y border-slate-200">
         {CALCS.map((c, i) => (
           <Link key={c.href} href={c.href} className="group flex items-baseline gap-6 py-5">
-            <span className="font-display text-lg text-rose-600">{String(i + 1).padStart(2, "0")}</span>
+            <span className="font-display text-lg text-rose-700">{String(i + 1).padStart(2, "0")}</span>
             <span className="flex-1">
               <span className="block text-lg font-semibold group-hover:underline">{c.title}</span>
               <span className="block text-slate-600">{c.body}</span>
