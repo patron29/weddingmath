@@ -34,7 +34,7 @@ export function SubscribeForm({ source = "site" }: { source?: string }) {
 
   return (
     <form onSubmit={submit} className="flex max-w-md flex-wrap gap-2">
-      <label htmlFor={id} className="sr-only">
+      <label htmlFor={id} className="w-full font-medium">
         Email address
       </label>
       <input
@@ -43,20 +43,19 @@ export function SubscribeForm({ source = "site" }: { source?: string }) {
         required
         value={email}
         onChange={(e) => setEmail(e.target.value)}
-        placeholder="you@example.com"
-        className="min-w-0 flex-1 border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-400"
+        className="h-13 min-w-0 flex-1 basis-52 rounded-lg border border-muted bg-white px-3 text-lg text-ink"
       />
       <button
         type="submit"
         disabled={state === "sending"}
-        className="shrink-0 bg-rose-600 px-4 py-2.5 font-medium text-white hover:bg-rose-500 disabled:opacity-50"
+        className="btn shrink-0"
       >
         {state === "sending" ? "Joining…" : "Get free tips"}
       </button>
       {message && (
         <p
           role={state === "error" ? "alert" : "status"}
-          className={`w-full bg-white px-2 py-1 text-sm ${state === "error" ? "text-red-700" : "text-emerald-700"}`}
+          className="w-full font-medium"
         >
           {message}
         </p>

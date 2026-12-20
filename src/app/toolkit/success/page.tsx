@@ -16,13 +16,13 @@ export default function ToolkitSuccessPage({
   searchParams: SearchParams;
 }) {
   return (
-    <div className="mx-auto max-w-3xl px-5 py-16 text-center">
+    <div className="wrap py-14 md:py-20">
       <Suspense fallback={<p role="status">Checking your order…</p>}>
         <OrderStatus searchParams={searchParams} />
       </Suspense>
       <Link
         href="/calculators"
-        className="mt-8 inline-block bg-slate-900 px-6 py-3 font-medium text-white hover:bg-slate-700"
+        className="link mt-8 inline-flex min-h-11 items-center font-medium"
       >
         Run your numbers
       </Link>
@@ -35,10 +35,10 @@ async function OrderStatus({ searchParams }: { searchParams: SearchParams }) {
   if (!downloadUrl) {
     return (
       <>
-        <h1 className="font-display text-4xl font-semibold">
+        <h1 className="max-w-3xl text-5xl">
           We could not confirm a paid order.
         </h1>
-        <p className="mt-3 text-lg text-slate-600">
+        <p className="mt-4 max-w-2xl text-lg">
           If you just paid, reload this page in a minute. Some payment methods
           take longer to clear; the download link is emailed once they do.
         </p>
@@ -47,15 +47,14 @@ async function OrderStatus({ searchParams }: { searchParams: SearchParams }) {
   }
   return (
     <>
-      <p aria-hidden className="font-display text-5xl text-rose-600">✓</p>
-      <h1 className="font-display mt-4 text-4xl font-semibold">Thank you.</h1>
-      <p className="mt-3 text-lg text-slate-600">
+      <h1 className="max-w-3xl text-5xl">Thank you.</h1>
+      <p className="mt-4 max-w-2xl text-lg">
         Your {TOOLKIT.name} is ready. We also email this link to the address you
         gave at checkout.
       </p>
       <a
         href={downloadUrl}
-        className="mt-6 inline-block bg-rose-700 px-6 py-3 font-semibold text-white hover:bg-rose-600"
+        className="btn mt-7"
       >
         Download the Toolkit
       </a>
