@@ -5,6 +5,7 @@ import {
   BudgetCalculator,
   VenueCalculator,
   SavingsCalculator,
+  QuoteCalculator,
 } from "@/components/Calculators";
 import { CalculatorList } from "@/components/CalculatorList";
 import { SubscribeForm } from "@/components/SubscribeForm";
@@ -57,6 +58,19 @@ const CALCS: Record<string, CalcDef> = {
       "Shorten the timeline or trim the budget if the number is not livable.",
     ],
     Component: SavingsCalculator,
+  },
+  "quote-comparison": {
+    title: "Wedding Quote Comparison",
+    description:
+      "Compare your real wedding quotes with a typical budget split and see whether the whole day still fits. Free and instant.",
+    intro:
+      "Enter quotes as they arrive. The total uses your real prices where you have them and typical amounts for the rest, so you can see early whether the day still fits the budget.",
+    how: [
+      "Each category starts at its typical share of your budget.",
+      "A quote replaces the typical amount in the total.",
+      "The buffer stays set aside for surprises. Copy the link to keep your quotes or send them to your partner.",
+    ],
+    Component: QuoteCalculator,
   },
 };
 

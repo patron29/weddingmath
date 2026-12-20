@@ -1,5 +1,6 @@
 import {
   allocateBudget,
+  compareQuotes,
   costPerGuest,
   venueQuote,
   savingsPlan,
@@ -85,5 +86,29 @@ describe("formatUsd", () => {
   it("formats whole dollars", () => {
     expect(formatUsd(1234.56)).toBe("$1,235");
     expect(formatUsd(Infinity)).toBe("—");
+  });
+});
+
+describe("compareQuotes", () => {
+  it("is on budget before any quote arrives", () => {
+    const r = compareQuotes(30000, {});
+    expect(r.expectedTotal).toBe(30000);
+    expect(r.left).toBe(0);
+    expect(r.lines.every((l) => l.quote === null)).toBe(true);
+  });
+
+  it("uses real quotes and typical amounts for the rest", () => {
+    // Photo is typically 3600 and cake 900.
+    const r = compareQuotes(30000, { "photo-video": 4600, cake: 400, music: null });
+    expect(r.expectedTotal).toBe(30500);
+    expect(r.left).toBe(-500);
+  });
+
+  it("counts a quote of zero as a real price", () => {
+    expect(compareQuotes(30000, { rings: 0 }).left).toBe(1200);
+  });
+
+  it("rejects a quote below zero", () => {
+    expect(() => compareQuotes(30000, { cake: -1 })).toThrow(RangeError);
   });
 });

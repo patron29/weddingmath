@@ -16,6 +16,11 @@ const CALCS = [
     title: "Savings Plan",
     body: "The exact monthly amount that funds the wedding by the date.",
   },
+  {
+    href: "/calculators/quote-comparison",
+    title: "Quote Comparison",
+    body: "Your real quotes next to typical amounts, and whether it all still fits.",
+  },
 ];
 
 /** Links to the calculators, without the one that is already open. */

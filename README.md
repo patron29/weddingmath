@@ -7,6 +7,7 @@ Free wedding budget calculators plus the paid **Wedding Budget Toolkit**.
 - **Budget Breakdown** — split any total budget into realistic categories, with cost per guest.
 - **True Venue Cost** — rental + catering + service charge + tax, the number venues never quote.
 - **Savings Plan** — the monthly amount that funds the wedding by the date.
+- **Quote Comparison** — real quotes next to typical amounts, and whether the total still fits.
 
 Free calculators earn search traffic. The **Wedding Budget Toolkit ($29, one-time)**
 monetizes it: budget tracker, venue comparison sheet, vendor payment schedule,

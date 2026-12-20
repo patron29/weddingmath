@@ -16,6 +16,9 @@ Changed, Deprecated, Removed, Fixed or Security.
 
 ### Added
 
+- **Quote Comparison** calculator: real quotes next to the typical split of the budget.
+- Calculators keep their numbers in the address, after the `#`, so a reload or a copied
+  link opens the same calculation. The numbers are not sent to the server.
 - Version 2 of the agent system (agentic-scaffold 2.1.0): `SKILLS.md` is the
   single entry point for AI coding assistants, with this project's rules,
   agents, prompts and skills under `.skills/` and a validator that checks them.

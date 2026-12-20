@@ -41,6 +41,30 @@ export function allocateBudget(totalBudget: number): AllocationLine[] {
   }));
 }
 
+export interface QuoteLine extends AllocationLine {
+  /** The real price, or null while there is none. */
+  quote: number | null;
+}
+
+export interface QuoteComparison {
+  lines: QuoteLine[];
+  /** Real prices where known, typical amounts for the rest. */
+  expectedTotal: number;
+  /** Below zero when the plan is over budget. */
+  left: number;
+}
+
+/** The budget with real quotes in place of the typical amounts. */
+export function compareQuotes(totalBudget: number, quotes: Record<string, number | null>): QuoteComparison {
+  const lines = allocateBudget(totalBudget).map((line) => {
+    const quote = quotes[line.key] ?? null;
+    if (quote !== null) assertNonNegative(line.key, quote);
+    return { ...line, quote };
+  });
+  const expectedTotal = round2(lines.reduce((sum, l) => sum + (l.quote ?? l.amount), 0));
+  return { lines, expectedTotal, left: round2(totalBudget - expectedTotal) };
+}
+
 export function costPerGuest(totalBudget: number, guests: number): number {
   assertNonNegative("totalBudget", totalBudget);
   if (!Number.isInteger(guests) || guests < 1) {
