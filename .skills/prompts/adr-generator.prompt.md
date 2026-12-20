@@ -1,36 +1,45 @@
-# ADR generator prompt — WeddingMath
+# Draft a decision record
 
-Draft a new Architecture Decision Record from a proposal. Fill the
-variables, then run the steps in order.
+Turn a proposal into an Architecture Decision Record (ADR) in `docs/adr/`.
+Rule DOC-07 says when one is needed.
 
-## Variables
+## Inputs
 
-- `Record decision here`: the decision to record, in one paragraph.
-- `Proposed`: `Proposed` (flip to `Accepted` when agreed).
-- `2026-12-12`: today's date, YYYY-MM-DD.
-- `0001`: next free ADR number (see step 2).
+- `proposal`: the decision to record, in a paragraph. What is being chosen,
+  and what prompted it.
+- `status`: `Proposed` unless the owner has already agreed, then `Accepted`.
+- `supersedes` (optional): the number of the record this one replaces.
 
 ## Steps
 
-1. Read `docs/adr/README.md`, `docs/adr/template.md`,
-   `docs/architecture/`, `SKILLS.md`, and `docs/guides/` before drafting.
-   Every command, path, env name, number, and schedule in the ADR must come
-   from those files or from source you open — never invent; mark anything
-   uncertain as TODO(owner).
-2. Pick the next free ADR number: highest `NNNN` in the `docs/adr/` index
-   plus one, zero-padded to 4 digits.
-3. Draft the ADR with exactly the template's sections:
-   `Status / Date / Context / Decision / Consequences / Alternatives
-   considered`. Status starts as `Proposed`.
-4. In Context, describe the forces using real evidence: cite the routes,
-   modules, tables, env vars, and schedules involved.
-5. In Decision, state the concrete mechanism: which files, routes, tables,
-   env vars, or services change. For superseding ADRs, name the superseded
-   ADR number explicitly.
-6. In Consequences, include operational follow-through: setup steps,
-   migration notes, test updates, and doc updates the decision requires.
-7. In Alternatives, record at least one rejected option with the reason it
-   lost. Do not propose architectures the repo has rejected (check
-   existing ADRs first).
-8. Add the ADR row to the index in `docs/adr/README.md` and report the
-   new file path.
+1. Read `docs/adr/README.md` and `docs/adr/template.md`. Read every existing
+   record that touches the same area.
+2. If an existing record already decided this, stop and say so. A changed
+   decision needs a new record that supersedes the old one (DOC-08); it is
+   never an edit.
+3. Take the next number: the highest `NNNN` in `docs/adr/` plus one, four
+   digits. Name the file `NNNN-short-title.md` in lowercase with hyphens.
+4. Copy the template and fill in every section:
+   - **Context**: the forces that make a decision necessary. Cite the real
+     files, routes, tables and numbers involved. No solution yet.
+   - **Decision**: what will be done, stated as a fact in the present tense,
+     with the mechanism: which parts change and how.
+   - **Consequences**: what gets easier, what gets harder, and what now has
+     to be done because of this: migrations, tests, documents, operations.
+   - **Alternatives considered**: at least one real alternative, and the
+     specific reason it lost. "Do nothing" counts when it was a live option.
+5. Write every fact from a file you opened (AC-02). Mark anything only the
+   owner knows as an open question for them, as DOC-02 describes.
+6. Set the date to today as `YYYY-MM-DD`.
+7. Add a row for the record to the index table in `docs/adr/README.md`.
+8. If this record supersedes another: change the old record's status line
+   to `Superseded by [NNNN](NNNN-short-title.md)`, change nothing else in
+   it, and update its row in the index.
+9. Run `python3 .skills/scripts/validate.py` and fix what it reports.
+
+## Output
+
+- The new file's path, with its status.
+- The index row you added, and any record you marked superseded.
+- Open questions for the owner, if any.
+- The validator result.
