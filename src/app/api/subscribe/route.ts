@@ -1,16 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
-import { appendFile, mkdir } from "node:fs/promises";
-import path from "node:path";
 import { isValidEmail, rateLimit } from "@/lib/rate-limit";
+import { subscriberStore } from "@/lib/subscribers";
 
 /**
- * Email capture for the launch list. Subscribers are appended to a
- * server-side JSONL file (.data/subscribers.jsonl, gitignored) so signups
- * survive restarts and are never stored in the browser. When deployed to
- * a read-only filesystem this returns a clear error instead of claiming
- * success.
+ * Email capture for the launch list. Answers ok only after the configured
+ * store (see lib/subscribers) confirmed it kept the address.
  */
 export async function POST(req: NextRequest) {
+  const save = subscriberStore();
+  if (!save) {
+    return NextResponse.json(
+      { error: "Sign-ups are not open yet. Your address was not saved." },
+      { status: 503 }
+    );
+  }
+
   const ip =
     req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
   const limit = rateLimit(`subscribe:${ip}`, 5, 60_000);
@@ -21,33 +25,31 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  let body: { email?: unknown; source?: unknown };
+  let body: { email?: unknown; source?: unknown } | null;
   try {
     body = await req.json();
   } catch {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
 
-  const email = typeof body.email === "string" ? body.email.trim() : "";
-  if (!isValidEmail(email)) {
+  const email = typeof body?.email === "string" ? body.email.trim() : "";
+  if (email.length > 254 || !isValidEmail(email)) {
     return NextResponse.json(
       { error: "Enter a valid email address." },
       { status: 400 }
     );
   }
   const source =
-    typeof body.source === "string" && body.source.length <= 40
+    typeof body?.source === "string" && body.source.length <= 40
       ? body.source
       : "site";
 
   try {
-    const dir = path.join(process.cwd(), ".data");
-    await mkdir(dir, { recursive: true });
-    await appendFile(
-      path.join(dir, "subscribers.jsonl"),
-      JSON.stringify({ email: email.toLowerCase(), source, at: new Date().toISOString() }) + "\n",
-      "utf8"
-    );
+    await save({
+      email: email.toLowerCase(),
+      source,
+      at: new Date().toISOString(),
+    });
   } catch (err) {
     console.error("subscribe store failed", err);
     return NextResponse.json(

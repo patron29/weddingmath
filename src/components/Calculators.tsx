@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import {
   allocateBudget,
   costPerGuest,
@@ -24,7 +24,8 @@ export function Field({
   suffix?: string;
   step?: number;
 }) {
-  const id = label.replace(/\s+/g, "-").toLowerCase();
+  // Next keeps recently visited pages in the DOM, so label-based ids would repeat.
+  const id = useId();
   return (
     <div>
       <label htmlFor={id} className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
@@ -72,13 +73,13 @@ export function BudgetCalculator() {
       </div>
       <p className="mt-4 text-sm text-slate-600">
         That is <strong className="text-slate-950">{formatUsd(perGuest)}</strong> per guest.
-        A typical split looks like this — drag your real quotes into these buckets:
+        A typical split looks like this — compare your real quotes with it:
       </p>
       <div className="mt-4 divide-y divide-slate-100 border-y border-slate-200">
         {lines.map((l) => (
           <div key={l.key} className="flex items-baseline justify-between py-2.5">
             <span className="text-slate-600">
-              {l.label} <span className="text-slate-400">({l.pct}%)</span>
+              {l.label} <span className="text-slate-600">({l.pct}%)</span>
             </span>
             <span className="font-semibold">{formatUsd(l.amount)}</span>
           </div>
