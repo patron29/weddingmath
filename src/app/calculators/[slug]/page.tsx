@@ -6,6 +6,7 @@ import {
   VenueCalculator,
   SavingsCalculator,
 } from "@/components/Calculators";
+import { CalculatorList } from "@/components/CalculatorList";
 import { SubscribeForm } from "@/components/SubscribeForm";
 import { signupsOpen } from "@/lib/subscribers";
 
@@ -84,31 +85,39 @@ export default async function CalculatorPage({
   if (!calc) notFound();
   const { Component } = calc;
   return (
-    <div className="mx-auto max-w-6xl px-5 py-12">
-      <Link href="/calculators" className="text-sm font-medium text-rose-700 hover:text-rose-600">
-        ← All calculators
-      </Link>
-      <h1 className="font-display mt-3 text-4xl font-semibold">{calc.title}</h1>
-      <p className="mt-3 max-w-3xl text-lg text-slate-600">{calc.intro}</p>
-      <div className="mt-8 border border-slate-200 p-6">
-        <Component />
+    <>
+      <div className="bg-field text-on-field">
+        <div className="wrap pt-3 pb-12 md:pb-16">
+          <Link href="/calculators" className="link inline-flex min-h-11 items-center">
+            All calculators
+          </Link>
+          <h1 className="mt-2 max-w-4xl text-4xl md:text-6xl">{calc.title}</h1>
+          <p className="mt-4 mb-8 max-w-3xl text-lg md:mb-10">{calc.intro}</p>
+          <Component />
+        </div>
       </div>
-      <section className="mt-12 max-w-3xl">
-        <h2 className="font-display text-2xl font-semibold">How it works</h2>
-        <ol className="mt-4 list-decimal space-y-2 pl-5 text-slate-700">
-          {calc.how.map((step) => (
-            <li key={step}>{step}</li>
-          ))}
-        </ol>
-      </section>
-      {signupsOpen() && (
-        <section className="mt-12 border-t border-slate-200 pt-8">
-          <h2 className="font-display text-2xl font-semibold">One budget tip a week, free</h2>
-          <div className="mt-4">
-            <SubscribeForm source={`calc-${slug}`} />
-          </div>
+      <div className="wrap grid gap-14 py-14 md:gap-20 md:py-20">
+        <section className="max-w-3xl">
+          <h2 className="text-3xl">How it works</h2>
+          <ol className="mt-5 list-decimal space-y-3 pl-6">
+            {calc.how.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
         </section>
-      )}
-    </div>
+        {signupsOpen() && (
+          <section>
+            <h2 className="text-3xl">One budget tip a week, free</h2>
+            <div className="mt-5">
+              <SubscribeForm source={`calc-${slug}`} />
+            </div>
+          </section>
+        )}
+        <section>
+          <h2 className="mb-6 text-3xl">More calculators</h2>
+          <CalculatorList except={`/calculators/${slug}`} />
+        </section>
+      </div>
+    </>
   );
 }

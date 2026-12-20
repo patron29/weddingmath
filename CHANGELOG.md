@@ -9,6 +9,11 @@ Changed, Deprecated, Removed, Fixed or Security.
 
 ## [Unreleased]
 
+### Changed
+
+- New design for every page, built around where the budget goes. The calculator comes
+  first and its answer is drawn as well as written.
+
 ### Added
 
 - Version 2 of the agent system (agentic-scaffold 2.1.0): `SKILLS.md` is the

@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { Answer, CalculatorLayout, Field, Note, Parts, Row } from "@/components/calculator-parts";
 import {
   allocateBudget,
   costPerGuest,
@@ -8,45 +9,6 @@ import {
   savingsPlan,
   formatUsd,
 } from "@/lib/calc";
-
-export function Field({
-  label,
-  value,
-  onChange,
-  prefix,
-  suffix,
-  step = 1,
-}: {
-  label: string;
-  value: number;
-  onChange: (n: number) => void;
-  prefix?: string;
-  suffix?: string;
-  step?: number;
-}) {
-  // Next keeps recently visited pages in the DOM, so label-based ids would repeat.
-  const id = useId();
-  return (
-    <div>
-      <label htmlFor={id} className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
-        {label}
-      </label>
-      <div className="mt-1 flex items-center border border-slate-300 bg-white px-3 focus-within:border-slate-900">
-        {prefix && <span className="pr-1 text-slate-400">{prefix}</span>}
-        <input
-          id={id}
-          type="number"
-          inputMode="decimal"
-          step={step}
-          value={Number.isFinite(value) ? value : ""}
-          onChange={(e) => onChange(e.target.valueAsNumber)}
-          className="w-full py-2.5 text-base font-medium outline-none"
-        />
-        {suffix && <span className="pl-1 text-slate-400">{suffix}</span>}
-      </div>
-    </div>
-  );
-}
 
 export function BudgetCalculator() {
   const [budget, setBudget] = useState(30000);
@@ -66,26 +28,37 @@ export function BudgetCalculator() {
     }
   }, [budget, guests]);
   return (
-    <div>
-      <div className="grid max-w-xl grid-cols-2 gap-4">
-        <Field label="Total budget" prefix="$" value={budget} onChange={setBudget} step={500} />
-        <Field label="Guests" value={guests} onChange={setGuests} />
-      </div>
-      <p className="mt-4 text-sm text-slate-600">
-        That is <strong className="text-slate-950">{formatUsd(perGuest)}</strong> per guest.
-        A typical split looks like this — compare your real quotes with it:
-      </p>
-      <div className="mt-4 divide-y divide-slate-100 border-y border-slate-200">
-        {lines.map((l) => (
-          <div key={l.key} className="flex items-baseline justify-between py-2.5">
-            <span className="text-slate-600">
-              {l.label} <span className="text-slate-600">({l.pct}%)</span>
-            </span>
-            <span className="font-semibold">{formatUsd(l.amount)}</span>
-          </div>
-        ))}
-      </div>
-    </div>
+    <CalculatorLayout
+      fields={
+        <>
+          <Field label="Total budget" prefix="$" value={budget} onChange={setBudget} step={500} />
+          <Field label="Guests" value={guests} onChange={setGuests} />
+          <p className="col-span-2">The split on this page is a typical one. Compare your real quotes with it.</p>
+        </>
+      }
+    >
+      {lines.length > 0 ? (
+        <>
+          <Answer label="Per guest" value={formatUsd(perGuest)} />
+          <ul className="mt-6 space-y-3">
+            {lines.map((l) => (
+              <li key={l.key}>
+                <div className="flex items-baseline justify-between gap-4">
+                  <span>
+                    {l.label}, {l.pct}%
+                  </span>
+                  <span className="font-semibold tabular-nums">{formatUsd(l.amount)}</span>
+                </div>
+                {/* The largest share, 45%, fills the width. */}
+                <div aria-hidden className="mt-1 h-2 rounded-full bg-one" style={{ width: `${(l.pct / 45) * 100}%` }} />
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <Note>Enter valid numbers to see the split.</Note>
+      )}
+    </CalculatorLayout>
   );
 }
 
@@ -109,35 +82,35 @@ export function VenueCalculator() {
     }
   }, [fee, perGuest, guests, service, tax]);
   return (
-    <div className="grid gap-8 md:grid-cols-2">
-      <div className="grid grid-cols-2 gap-4">
-        <Field label="Venue rental fee" prefix="$" value={fee} onChange={setFee} step={100} />
-        <Field label="Catering / guest" prefix="$" value={perGuest} onChange={setPerGuest} />
-        <Field label="Guests" value={guests} onChange={setGuests} />
-        <Field label="Service charge" suffix="%" value={service} onChange={setService} />
-        <Field label="Tax" suffix="%" value={tax} onChange={setTax} step={0.5} />
-      </div>
-      <div className="bg-slate-50 p-5">
-        {r ? (
-          <>
-            <div className="flex items-baseline justify-between border-b border-slate-100 py-2">
-              <span className="text-sm text-slate-500">True venue total</span>
-              <span className="font-display text-2xl font-semibold">{formatUsd(r.total)}</span>
-            </div>
-            <div className="flex items-baseline justify-between py-2 text-sm">
-              <span className="text-slate-500">Per guest</span>
-              <span className="font-semibold">{formatUsd(r.perGuest)}</span>
-            </div>
-            <div className="flex items-baseline justify-between py-2 text-sm">
-              <span className="text-slate-500">Service + tax add</span>
-              <span className="font-semibold">{formatUsd(r.service + r.tax)}</span>
-            </div>
-          </>
-        ) : (
-          <p className="text-sm text-slate-500">Enter valid numbers to price the venue.</p>
-        )}
-      </div>
-    </div>
+    <CalculatorLayout
+      fields={
+        <>
+          <Field label="Venue rental fee" prefix="$" value={fee} onChange={setFee} step={100} />
+          <Field label="Catering per guest" prefix="$" value={perGuest} onChange={setPerGuest} />
+          <Field label="Guests" value={guests} onChange={setGuests} />
+          <Field label="Service charge" suffix="%" value={service} onChange={setService} />
+          <Field label="Tax" suffix="%" value={tax} onChange={setTax} step={0.5} />
+        </>
+      }
+    >
+      {r ? (
+        <>
+          <Answer label="True venue total" value={formatUsd(r.total)} />
+          <Parts
+            parts={[
+              { label: "Venue rental", amount: fee || 0, tone: "four" },
+              { label: "Catering", amount: r.catering, tone: "one" },
+              { label: "Service charge", amount: r.service, tone: "two" },
+              { label: "Tax", amount: r.tax, tone: "three" },
+            ]}
+          />
+          <Row label="Service and tax add" value={formatUsd(r.service + r.tax)} />
+          <Row label="Per guest" value={formatUsd(r.perGuest)} />
+        </>
+      ) : (
+        <Note>Enter valid numbers to price the venue.</Note>
+      )}
+    </CalculatorLayout>
   );
 }
 
@@ -157,32 +130,30 @@ export function SavingsCalculator() {
     }
   }, [goal, saved, months]);
   return (
-    <div className="grid gap-8 md:grid-cols-2">
-      <div className="grid grid-cols-2 gap-4">
-        <Field label="Wedding budget goal" prefix="$" value={goal} onChange={setGoal} step={500} />
-        <Field label="Already saved" prefix="$" value={saved} onChange={setSaved} step={500} />
-        <Field label="Months until wedding" value={months} onChange={setMonths} />
-      </div>
-      <div className="bg-slate-50 p-5">
-        {r ? (
-          <>
-            <div className="flex items-baseline justify-between border-b border-slate-100 py-2">
-              <span className="text-sm text-slate-500">Save per month</span>
-              <span className="font-display text-2xl font-semibold">{formatUsd(r.perMonth)}</span>
-            </div>
-            <div className="flex items-baseline justify-between py-2 text-sm">
-              <span className="text-slate-500">Per week</span>
-              <span className="font-semibold">{formatUsd(r.perWeek)}</span>
-            </div>
-            <div className="flex items-baseline justify-between py-2 text-sm">
-              <span className="text-slate-500">Still to save</span>
-              <span className="font-semibold">{formatUsd(r.remaining)}</span>
-            </div>
-          </>
-        ) : (
-          <p className="text-sm text-slate-500">Enter valid numbers to build the plan.</p>
-        )}
-      </div>
-    </div>
+    <CalculatorLayout
+      fields={
+        <>
+          <Field label="Wedding budget goal" prefix="$" value={goal} onChange={setGoal} step={500} />
+          <Field label="Already saved" prefix="$" value={saved} onChange={setSaved} step={500} />
+          <Field label="Months until wedding" value={months} onChange={setMonths} />
+        </>
+      }
+    >
+      {r ? (
+        <>
+          <Answer label="Save per month" value={formatUsd(r.perMonth)} />
+          <Parts
+            parts={[
+              { label: "Already saved", amount: saved || 0, tone: "two" },
+              { label: "Still to save", amount: r.remaining, tone: "one" },
+            ]}
+          />
+          <Row label="Per week" value={formatUsd(r.perWeek)} />
+          {r.remaining === 0 && <Note>You have saved the whole budget.</Note>}
+        </>
+      ) : (
+        <Note>Enter valid numbers to build the plan.</Note>
+      )}
+    </CalculatorLayout>
   );
 }
