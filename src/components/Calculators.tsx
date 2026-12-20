@@ -1,18 +1,22 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import Link from "next/link";
+import { useMemo } from "react";
 import { Answer, CalculatorLayout, Field, Note, Parts, Row } from "@/components/calculator-parts";
 import {
   allocateBudget,
+  compareQuotes,
   costPerGuest,
   venueQuote,
   savingsPlan,
+  DEFAULT_ALLOCATION,
   formatUsd,
 } from "@/lib/calc";
+import { useNumbers } from "@/components/use-numbers";
 
 export function BudgetCalculator() {
-  const [budget, setBudget] = useState(30000);
-  const [guests, setGuests] = useState(120);
+  const { values, set, share } = useNumbers({ budget: 30000, guests: 120 });
+  const { budget, guests } = values;
   const lines = useMemo(() => {
     try {
       return allocateBudget(budget || 0);
@@ -29,11 +33,17 @@ export function BudgetCalculator() {
   }, [budget, guests]);
   return (
     <CalculatorLayout
+      share={share}
       fields={
         <>
-          <Field label="Total budget" prefix="$" value={budget} onChange={setBudget} step={500} />
-          <Field label="Guests" value={guests} onChange={setGuests} />
-          <p className="col-span-2">The split on this page is a typical one. Compare your real quotes with it.</p>
+          <Field label="Total budget" prefix="$" value={budget} onChange={set("budget")} step={500} />
+          <Field label="Guests" value={guests} onChange={set("guests")} />
+          <p className="col-span-2">
+            The split on this page is a typical one.{" "}
+            <Link href="/calculators/quote-comparison" className="link">
+              Compare your real quotes with it.
+            </Link>
+          </p>
         </>
       }
     >
@@ -63,11 +73,8 @@ export function BudgetCalculator() {
 }
 
 export function VenueCalculator() {
-  const [fee, setFee] = useState(5000);
-  const [perGuest, setPerGuest] = useState(85);
-  const [guests, setGuests] = useState(120);
-  const [service, setService] = useState(20);
-  const [tax, setTax] = useState(8);
+  const { values, set, share } = useNumbers({ fee: 5000, perGuest: 85, guests: 120, service: 20, tax: 8 });
+  const { fee, perGuest, guests, service, tax } = values;
   const r = useMemo(() => {
     try {
       return venueQuote({
@@ -83,13 +90,14 @@ export function VenueCalculator() {
   }, [fee, perGuest, guests, service, tax]);
   return (
     <CalculatorLayout
+      share={share}
       fields={
         <>
-          <Field label="Venue rental fee" prefix="$" value={fee} onChange={setFee} step={100} />
-          <Field label="Catering per guest" prefix="$" value={perGuest} onChange={setPerGuest} />
-          <Field label="Guests" value={guests} onChange={setGuests} />
-          <Field label="Service charge" suffix="%" value={service} onChange={setService} />
-          <Field label="Tax" suffix="%" value={tax} onChange={setTax} step={0.5} />
+          <Field label="Venue rental fee" prefix="$" value={fee} onChange={set("fee")} step={100} />
+          <Field label="Catering per guest" prefix="$" value={perGuest} onChange={set("perGuest")} />
+          <Field label="Guests" value={guests} onChange={set("guests")} />
+          <Field label="Service charge" suffix="%" value={service} onChange={set("service")} />
+          <Field label="Tax" suffix="%" value={tax} onChange={set("tax")} step={0.5} />
         </>
       }
     >
@@ -115,9 +123,8 @@ export function VenueCalculator() {
 }
 
 export function SavingsCalculator() {
-  const [goal, setGoal] = useState(30000);
-  const [saved, setSaved] = useState(5000);
-  const [months, setMonths] = useState(14);
+  const { values, set, share } = useNumbers({ goal: 30000, saved: 5000, months: 14 });
+  const { goal, saved, months } = values;
   const r = useMemo(() => {
     try {
       return savingsPlan({
@@ -131,11 +138,12 @@ export function SavingsCalculator() {
   }, [goal, saved, months]);
   return (
     <CalculatorLayout
+      share={share}
       fields={
         <>
-          <Field label="Wedding budget goal" prefix="$" value={goal} onChange={setGoal} step={500} />
-          <Field label="Already saved" prefix="$" value={saved} onChange={setSaved} step={500} />
-          <Field label="Months until wedding" value={months} onChange={setMonths} />
+          <Field label="Wedding budget goal" prefix="$" value={goal} onChange={set("goal")} step={500} />
+          <Field label="Already saved" prefix="$" value={saved} onChange={set("saved")} step={500} />
+          <Field label="Months until wedding" value={months} onChange={set("months")} />
         </>
       }
     >
@@ -156,4 +164,70 @@ export function SavingsCalculator() {
       )}
     </CalculatorLayout>
   );
+}
+
+// The buffer is money kept aside, so nobody sends a quote for it.
+const QUOTED = DEFAULT_ALLOCATION.filter((c) => c.key !== "buffer");
+const NO_QUOTES = Object.fromEntries(QUOTED.map((c) => [c.key, NaN]));
+
+export function QuoteCalculator() {
+  const { values, set, share } = useNumbers<Record<string, number>>({ budget: 30000, ...NO_QUOTES });
+  const { budget, ...quotes } = values;
+  let r = null;
+  try {
+    r = compareQuotes(
+      budget || 0,
+      Object.fromEntries(Object.entries(quotes).map(([key, n]) => [key, Number.isFinite(n) ? n : null]))
+    );
+  } catch {
+    // A number below zero: the note below asks for valid numbers.
+  }
+  return (
+    <CalculatorLayout
+      share={share}
+      fields={
+        <>
+          <div className="col-span-2">
+            <Field label="Total budget" prefix="$" value={budget} onChange={set("budget")} step={500} />
+          </div>
+          <p className="col-span-2">Add the quotes you have. Leave the rest empty.</p>
+          {QUOTED.map((c) => (
+            <Field key={c.key} label={c.label} prefix="$" value={quotes[c.key]} onChange={set(c.key)} step={50} />
+          ))}
+        </>
+      }
+    >
+      {r ? (
+        <>
+          {r.left === 0 ? (
+            <Answer label="Expected total, on budget" value={formatUsd(r.expectedTotal)} />
+          ) : (
+            <Answer label={r.left < 0 ? "Over budget by" : "Under budget by"} value={formatUsd(Math.abs(r.left))} />
+          )}
+          <p className="mt-2 mb-5">
+            {r.left !== 0 && `Expected total ${formatUsd(r.expectedTotal)}. `}
+            Typical amounts count where you have no quote.
+          </p>
+          {r.lines.map((l) => (
+            <div key={l.key} className="border-t border-white/20 py-2.5">
+              <div className="flex items-baseline justify-between gap-4">
+                <span>{l.label}</span>
+                <span className="min-w-0 font-semibold wrap-anywhere tabular-nums">{formatUsd(l.quote ?? l.amount)}</span>
+              </div>
+              <p className="text-base">{l.key === "buffer" ? "Kept aside" : quoteNote(l.quote, l.amount)}</p>
+            </div>
+          ))}
+        </>
+      ) : (
+        <Note>Enter valid numbers to compare your quotes.</Note>
+      )}
+    </CalculatorLayout>
+  );
+}
+
+function quoteNote(quote: number | null, typical: number): string {
+  if (quote === null) return "Typical amount, no quote yet";
+  const difference = Math.round(quote - typical);
+  if (difference === 0) return "Your quote, the same as typical";
+  return `Your quote, ${formatUsd(Math.abs(difference))} ${difference > 0 ? "more" : "less"} than typical`;
 }

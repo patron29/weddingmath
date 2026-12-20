@@ -1,14 +1,27 @@
 "use client";
 
 import { useId } from "react";
+import { ShareNumbers } from "@/components/ShareNumbers";
+import type { Share } from "@/components/use-numbers";
 import { formatUsd } from "@/lib/calc";
 
 /** Inputs beside the answer; the answer comes second on a phone. */
-export function CalculatorLayout({ fields, children }: { fields: React.ReactNode; children: React.ReactNode }) {
+export function CalculatorLayout({
+  fields,
+  share,
+  children,
+}: {
+  fields: React.ReactNode;
+  share: Share;
+  children: React.ReactNode;
+}) {
   return (
     <div className="grid gap-7 md:grid-cols-2 md:gap-10">
       <div className="grid min-w-0 grid-cols-2 content-start gap-x-4 gap-y-5">{fields}</div>
-      <div className="min-w-0 rounded-2xl bg-ink p-5 text-white sm:p-7">{children}</div>
+      <div className="min-w-0 rounded-2xl bg-ink p-5 text-white sm:p-7">
+        {children}
+        <ShareNumbers {...share} />
+      </div>
     </div>
   );
 }
@@ -72,7 +85,7 @@ export function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-baseline justify-between gap-4 border-t border-white/20 py-2.5">
       <span>{label}</span>
-      <span className="min-w-0 font-semibold wrap-anywhere tabular-nums">{value}</span>
+      <span className="max-w-2/3 shrink-0 font-semibold wrap-break-word tabular-nums">{value}</span>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { siteUrl } from "@/lib/site-url";
 
-const CALC_SLUGS = ["budget-breakdown", "venue-cost", "savings-plan"];
+const CALC_SLUGS = ["budget-breakdown", "venue-cost", "savings-plan", "quote-comparison"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = siteUrl();
