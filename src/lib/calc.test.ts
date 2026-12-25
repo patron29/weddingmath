@@ -87,6 +87,11 @@ describe("formatUsd", () => {
     expect(formatUsd(1234.56)).toBe("$1,235");
     expect(formatUsd(Infinity)).toBe("—");
   });
+
+  it("shows a minus sign only when there is an amount behind it", () => {
+    expect(formatUsd(-0.4)).toBe("$0");
+    expect(formatUsd(-1234.56)).toBe("-$1,235");
+  });
 });
 
 describe("compareQuotes", () => {
@@ -95,6 +100,12 @@ describe("compareQuotes", () => {
     expect(r.expectedTotal).toBe(30000);
     expect(r.left).toBe(0);
     expect(r.lines.every((l) => l.quote === null)).toBe(true);
+  });
+
+  it("stays on budget when the budget has cents", () => {
+    for (const budget of [30000.55, 12345.67, 999.99]) {
+      expect(compareQuotes(budget, {}).left).toBe(0);
+    }
   });
 
   it("uses real quotes and typical amounts for the rest", () => {

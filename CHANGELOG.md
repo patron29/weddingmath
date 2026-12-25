@@ -14,6 +14,19 @@ Changed, Deprecated, Removed, Fixed or Security.
 - New design for every page, built around where the budget goes. The calculator comes
   first and its answer is drawn as well as written.
 
+### Fixed
+
+- **Savings Plan** rounds the monthly and weekly amounts up to the next dollar, so saving
+  them reaches the goal.
+- A budget with cents is split without a few cents going missing. The buffer takes them.
+- An amount that rounds to zero is shown as `$0`, not `-$0`.
+
+### Security
+
+- Every page is sent with a content security policy and other browser security headers.
+- Checkout attempts are limited to 10 per IP address per minute, counted per server instance.
+- `npm audit` reports 0 findings. Next.js is 16.5.3.
+
 ### Added
 
 - **Quote Comparison** calculator: real quotes next to the typical split of the budget.

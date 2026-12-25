@@ -64,11 +64,22 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
+let visitor = 0;
+
+function buy(ip = `10.0.0.${++visitor}`) {
+  return checkout(
+    new Request("https://site.example/api/checkout", {
+      method: "POST",
+      headers: { "x-forwarded-for": ip },
+    })
+  );
+}
+
 describe("checkout", () => {
   it.each(NEEDED)("takes no money when %s is missing", async (name) => {
     setEnv(without(name));
     expect(missingToolkitSettings()).toEqual([name]);
-    const res = await checkout();
+    const res = await buy();
     expect(res.status).toBe(503);
     expect((await res.json()).url).toBeUndefined();
     expect(createSession).not.toHaveBeenCalled();
@@ -76,12 +87,12 @@ describe("checkout", () => {
 
   it("takes no money when the download address is not a secure link", async () => {
     setEnv({ ...READY, TOOLKIT_DOWNLOAD_URL: "todo" });
-    expect((await checkout()).status).toBe(503);
+    expect((await buy()).status).toBe(503);
     expect(createSession).not.toHaveBeenCalled();
   });
 
   it("opens checkout once delivery is configured", async () => {
-    const res = await checkout();
+    const res = await buy();
     expect(await res.json()).toEqual({ url: "https://stripe.example/pay" });
     expect(createSession).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -90,6 +101,26 @@ describe("checkout", () => {
           "https://site.example/toolkit/success?session_id={CHECKOUT_SESSION_ID}",
       })
     );
+  });
+
+  it("limits one visitor to 10 attempts a minute, and nobody else", async () => {
+    const now = jest.spyOn(Date, "now").mockReturnValue(1_000_000);
+    for (let i = 0; i < 10; i++) expect((await buy("10.1.0.1")).status).toBe(200);
+    const refused = await buy("10.1.0.1");
+    expect(refused.status).toBe(429);
+    expect(refused.headers.get("Retry-After")).toBe("60");
+    expect((await refused.json()).url).toBeUndefined();
+    expect(createSession).toHaveBeenCalledTimes(10);
+    expect((await buy("10.1.0.2")).status).toBe(200);
+    now.mockReturnValue(1_060_000);
+    expect((await buy("10.1.0.1")).status).toBe(200);
+  });
+
+  it("answers with a readable error when Stripe fails", async () => {
+    createSession.mockRejectedValue(new Error("stripe is down"));
+    const res = await buy();
+    expect(res.status).toBe(500);
+    expect((await res.json()).error).toMatch(/try again/i);
   });
 });
 

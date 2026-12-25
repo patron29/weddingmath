@@ -11,22 +11,29 @@
     "test:coverage": "jest --coverage"
   },
   "dependencies": {
-    "next": "16.5.1",
+    "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "stripe": "^23.3.0"
+    "stripe": "^23.4.0"
   },
   "devDependencies": {
-    "@tailwindcss/turbopack": "4.3.3",
+    "@tailwindcss/turbopack": "4.3.5",
     "@types/jest": "^30.0.0",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
-    "eslint-config-next": "16.5.1",
+    "eslint-config-next": "16.5.3",
     "jest": "^30.5.2",
-    "tailwindcss": "4.3.3",
+    "tailwindcss": "4.3.5",
     "ts-jest": "^29.4.15",
     "typescript": "^5"
+  },
+  "//overrides": "Test-tool fixes for GHSA-3g3m-2fjr-6pw4, GHSA-qxr8-q827-836c (glob), GHSA-g3hv-75wg-m249 and GHSA-c859-jr93-m5j4 (minimatch). Remove once jest depends on fixed versions.",
+  "overrides": {
+    "glob": "^14.0.6",
+    "test-exclude": {
+      "minimatch": "^11.0.8"
+    }
   }
 }

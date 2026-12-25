@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
+import { rateLimit } from "@/lib/rate-limit";
 import { siteUrl } from "@/lib/site-url";
 import { TOOLKIT, missingToolkitSettings, toolkitSales } from "@/lib/toolkit";
 
@@ -7,13 +8,23 @@ import { TOOLKIT, missingToolkitSettings, toolkitSales } from "@/lib/toolkit";
  * One-time Stripe Checkout for the Toolkit. Refuses to take money unless
  * everything needed to deliver the download is configured.
  */
-export async function POST() {
+export async function POST(req: Request) {
   const sales = toolkitSales();
   if (!sales) {
     console.warn("[checkout] closed, missing:", missingToolkitSettings().join(", "));
     return NextResponse.json(
       { error: "The Toolkit is not on sale yet. You have not been charged." },
       { status: 503 }
+    );
+  }
+
+  const ip =
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const limit = rateLimit(`checkout:${ip}`, 10, 60_000);
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: "Too many attempts. Try again in a minute. You have not been charged." },
+      { status: 429, headers: { "Retry-After": String(Math.ceil(limit.retryAfterMs / 1000)) } }
     );
   }
 
