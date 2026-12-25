@@ -149,14 +149,15 @@ export function SavingsCalculator() {
     >
       {r ? (
         <>
-          <Answer label="Save per month" value={formatUsd(r.perMonth)} />
+          {/* Rounded up: a dollar less would miss the goal. */}
+          <Answer label="Save per month" value={formatUsd(Math.ceil(r.perMonth))} />
           <Parts
             parts={[
               { label: "Already saved", amount: saved || 0, tone: "two" },
               { label: "Still to save", amount: r.remaining, tone: "one" },
             ]}
           />
-          <Row label="Per week" value={formatUsd(r.perWeek)} />
+          <Row label="Per week" value={formatUsd(Math.ceil(r.perWeek))} />
           {r.remaining === 0 && <Note>You have saved the whole budget.</Note>}
         </>
       ) : (

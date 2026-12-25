@@ -35,10 +35,13 @@ export interface AllocationLine extends BudgetCategory {
 
 export function allocateBudget(totalBudget: number): AllocationLine[] {
   assertNonNegative("totalBudget", totalBudget);
-  return DEFAULT_ALLOCATION.map((c) => ({
+  const lines = DEFAULT_ALLOCATION.map((c) => ({
     ...c,
     amount: round2((totalBudget * c.pct) / 100),
   }));
+  // Rounding each line can leave a few cents over; the buffer takes them.
+  const spare = totalBudget - lines.reduce((sum, l) => sum + l.amount, 0);
+  return lines.map((l) => (l.key === "buffer" ? { ...l, amount: round2(l.amount + spare) } : l));
 }
 
 export interface QuoteLine extends AllocationLine {
@@ -149,5 +152,7 @@ export function formatUsd(n: number): string {
     style: "currency",
     currency: "USD",
     maximumFractionDigits: 0,
+    // No minus sign on an amount that rounds to zero.
+    signDisplay: "negative",
   }).format(n);
 }
