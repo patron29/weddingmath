@@ -87,10 +87,14 @@ owner is told.
   reports as paid and that carries this site's product id
   (`isPaidToolkitOrder`). It never goes into client code, logs or a page
   anyone can open.
-- **SEC-22** — Sign-ups are limited to 5 per IP address per minute with
-  `src/lib/rate-limit.ts`, which counts in memory, per server instance. A new
+- **SEC-22** — Sign-ups are limited to 5 and checkouts to 10 per IP address
+  per minute with `src/lib/rate-limit.ts`, which counts in memory, per server
+  instance. A new
   public route that writes or sends adds its own limit in the same change.
 - **SEC-23** — A sign-up is confirmed only after the store kept it
   (`src/lib/subscribers.ts`). Email addresses are never logged.
 - **SEC-24** — Stripe, Resend and Redis are called from the server only.
   Buyers pay on Stripe's hosted page; there is no Stripe code in the browser.
+- **SEC-25** — Every answer carries the headers in
+  `src/lib/security-headers.ts`. A new outside script, font, image or API needs
+  its address added to the content policy there.
