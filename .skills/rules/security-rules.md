@@ -95,6 +95,6 @@ owner is told.
   (`src/lib/subscribers.ts`). Email addresses are never logged.
 - **SEC-24** — Stripe, Resend and Redis are called from the server only.
   Buyers pay on Stripe's hosted page; there is no Stripe code in the browser.
-- **SEC-25** — Every answer carries the headers in
+- **SEC-25**: Every answer carries the headers in
   `src/lib/security-headers.ts`. A new outside script, font, image or API needs
   its address added to the content policy there.
