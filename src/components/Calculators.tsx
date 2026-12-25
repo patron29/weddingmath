@@ -183,6 +183,8 @@ export function QuoteCalculator() {
   } catch {
     // A number below zero: the note below asks for valid numbers.
   }
+  // Amounts are shown in whole dollars, so a few cents are not "over budget by $0".
+  const onBudget = r !== null && Math.abs(r.left) < 0.5;
   return (
     <CalculatorLayout
       share={share}
@@ -200,13 +202,13 @@ export function QuoteCalculator() {
     >
       {r ? (
         <>
-          {r.left === 0 ? (
+          {onBudget ? (
             <Answer label="Expected total, on budget" value={formatUsd(r.expectedTotal)} />
           ) : (
             <Answer label={r.left < 0 ? "Over budget by" : "Under budget by"} value={formatUsd(Math.abs(r.left))} />
           )}
           <p className="mt-2 mb-5">
-            {r.left !== 0 && `Expected total ${formatUsd(r.expectedTotal)}. `}
+            {!onBudget && `Expected total ${formatUsd(r.expectedTotal)}. `}
             Typical amounts count where you have no quote.
           </p>
           {r.lines.map((l) => (

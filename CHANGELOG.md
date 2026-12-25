@@ -19,6 +19,8 @@ Changed, Deprecated, Removed, Fixed or Security.
 - **Savings Plan** rounds the monthly and weekly amounts up to the next dollar, so saving
   them reaches the goal.
 - A budget with cents is split without a few cents going missing. The buffer takes them.
+- **Quote Comparison** says "on budget" when the difference is only cents. It used to say
+  "over budget by $0".
 - An amount that rounds to zero is shown as `$0`, not `-$0`.
 
 ### Security

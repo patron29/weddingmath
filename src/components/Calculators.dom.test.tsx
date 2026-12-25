@@ -216,6 +216,15 @@ describe("QuoteCalculator", () => {
     expect(amount("Expected total, on budget")).toBe("$30,000");
   });
 
+  it("is on budget when the difference is less than half a dollar", () => {
+    render(<QuoteCalculator />);
+    type("Photo & video", "3600.30");
+    expect(amount("Expected total, on budget")).toBe("$30,000");
+    expect(shown("Over budget by")).toBe(false);
+    type("Photo & video", "3600.50");
+    expect(amount("Over budget by")).toBe("$1");
+  });
+
   it("counts an empty budget as zero and asks for valid numbers below zero", () => {
     render(<QuoteCalculator />);
     type("Total budget", "");
