@@ -16,4 +16,17 @@ describe("security headers", () => {
     // Needed by the development server only.
     expect(headers["Content-Security-Policy"]).not.toContain("unsafe-eval");
   });
+
+  it("let React's tools run in development only", async () => {
+    const env = process.env;
+    process.env = { ...env, NODE_ENV: "development" };
+    try {
+      jest.resetModules();
+      const { SECURITY_HEADERS } = await import("./security-headers");
+      const policy = SECURITY_HEADERS.find((h) => h.key === "Content-Security-Policy")!.value;
+      expect(policy).toContain("script-src 'self' 'unsafe-inline' 'unsafe-eval'");
+    } finally {
+      process.env = env;
+    }
+  });
 });

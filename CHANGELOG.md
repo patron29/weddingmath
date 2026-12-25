@@ -29,6 +29,8 @@ Changed, Deprecated, Removed, Fixed or Security.
 
 ### Added
 
+- Tests for every page, component, API route and function in `src/`. CI fails when test
+  coverage drops below the limits in `jest.config.ts`.
 - **Quote Comparison** calculator: real quotes next to the typical split of the budget.
 - Calculators keep their numbers in the address, after the `#`, so a reload or a copied
   link opens the same calculation. The numbers are not sent to the server.

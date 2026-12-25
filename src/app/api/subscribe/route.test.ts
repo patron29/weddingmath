@@ -94,4 +94,63 @@ describe("subscribe", () => {
     expect((await signup({ email: `${"a".repeat(260)}@example.com` })).status).toBe(400);
     expect(fakeFetch).not.toHaveBeenCalled();
   });
+
+  it("accepts an address of 254 characters and refuses one more", async () => {
+    setEnv(REDIS);
+    fakeFetch.mockImplementation(async () => Response.json({ result: 1 }));
+    const ending = "@example.com";
+    expect((await signup({ email: "a".repeat(254 - ending.length) + ending })).status).toBe(200);
+    expect((await signup({ email: "a".repeat(255 - ending.length) + ending })).status).toBe(400);
+  });
+
+  it("rejects a body that is not JSON", async () => {
+    setEnv(REDIS);
+    const res = await POST(
+      new NextRequest("http://test.local/api/subscribe", {
+        method: "POST",
+        headers: { "x-forwarded-for": `10.0.0.${++visitor}` },
+        body: "email=guest@example.com",
+      })
+    );
+    expect(res.status).toBe(400);
+    expect((await res.json()).error).toBe("Invalid request.");
+    expect(fakeFetch).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["is missing", undefined, "site"],
+    ["is not text", 7, "site"],
+    ["is longer than 40 characters", "x".repeat(41), "site"],
+    ["is 40 characters", "x".repeat(40), "x".repeat(40)],
+  ])("keeps a known source when the source %s", async (_name, source, stored) => {
+    setEnv(REDIS);
+    fakeFetch.mockResolvedValue(Response.json({ result: 1 }));
+    expect((await signup({ email: "guest@example.com", source })).status).toBe(200);
+    const [, , , record] = JSON.parse(fakeFetch.mock.calls[0][1].body);
+    expect(JSON.parse(record).source).toBe(stored);
+  });
+
+  it("limits one visitor to 5 attempts a minute, and nobody else", async () => {
+    setEnv(REDIS);
+    fakeFetch.mockImplementation(async () => Response.json({ result: 1 }));
+    const now = jest.spyOn(Date, "now").mockReturnValue(1_000_000);
+    const from = (address?: string) =>
+      POST(
+        new NextRequest("http://test.local/api/subscribe", {
+          method: "POST",
+          headers: address ? { "x-forwarded-for": address } : {},
+          body: JSON.stringify({ email: "guest@example.com" }),
+        })
+      );
+    for (let i = 0; i < 5; i++) expect((await from("10.1.0.1, 10.9.9.9")).status).toBe(200);
+    now.mockReturnValue(1_015_500);
+    const refused = await from("10.1.0.1");
+    expect(refused.status).toBe(429);
+    expect(refused.headers.get("Retry-After")).toBe("45");
+    expect(fakeFetch).toHaveBeenCalledTimes(5);
+    // Visitors without an address share one count of their own.
+    expect((await from()).status).toBe(200);
+    now.mockReturnValue(1_060_000);
+    expect((await from("10.1.0.1")).status).toBe(200);
+  });
 });
