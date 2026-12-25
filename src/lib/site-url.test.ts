@@ -33,6 +33,11 @@ describe("siteUrl", () => {
     expect(siteUrl()).toBe("https://site.example");
   });
 
+  it("uses the deployment address in production when there is no production address", () => {
+    setEnv({ NODE_ENV: "production", VERCEL: "1", VERCEL_ENV: "production", VERCEL_URL: "site-abc.vercel.app" });
+    expect(siteUrl()).toBe("https://site-abc.vercel.app");
+  });
+
   it("uses the deployment address on a preview", () => {
     setEnv({
       NODE_ENV: "production",
@@ -49,6 +54,11 @@ describe("siteUrl", () => {
     expect(() => siteUrl()).toThrow(/NEXT_PUBLIC_SITE_URL/);
     expect(() => robots()).toThrow(/NEXT_PUBLIC_SITE_URL/);
     expect(() => sitemap()).toThrow(/NEXT_PUBLIC_SITE_URL/);
+  });
+
+  it("accepts localhost for a production build on your own computer", () => {
+    setEnv({ NODE_ENV: "production", NEXT_PUBLIC_SITE_URL: "http://localhost:3000" });
+    expect(siteUrl()).toBe("http://localhost:3000");
   });
 
   it("refuses localhost on Vercel and an address without a scheme", () => {

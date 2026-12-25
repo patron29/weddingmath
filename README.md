@@ -20,6 +20,7 @@ npm install
 cp .env.example .env.local   # optional; the app runs without
 npm run dev                  # http://localhost:3000
 npm test && npm run lint && NEXT_PUBLIC_SITE_URL=http://localhost:3000 npm run build
+npm run test:coverage        # every test, and fails when coverage drops (CI runs this)
 ```
 
 ## Settings

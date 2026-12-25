@@ -19,6 +19,8 @@ Changed, Deprecated, Removed, Fixed or Security.
 - **Savings Plan** rounds the monthly and weekly amounts up to the next dollar, so saving
   them reaches the goal.
 - A budget with cents is split without a few cents going missing. The buffer takes them.
+- **Quote Comparison** says "on budget" when the difference is only cents. It used to say
+  "over budget by $0".
 - An amount that rounds to zero is shown as `$0`, not `-$0`.
 
 ### Security
@@ -29,6 +31,8 @@ Changed, Deprecated, Removed, Fixed or Security.
 
 ### Added
 
+- Tests for every page, component, API route and function in `src/`. CI fails when test
+  coverage drops below the limits in `jest.config.ts`.
 - **Quote Comparison** calculator: real quotes next to the typical split of the budget.
 - Calculators keep their numbers in the address, after the `#`, so a reload or a copied
   link opens the same calculation. The numbers are not sent to the server.

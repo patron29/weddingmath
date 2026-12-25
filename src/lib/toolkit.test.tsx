@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { POST as checkout } from "@/app/api/checkout/route";
 import { POST as webhook } from "@/app/api/stripe/webhook/route";
 import ToolkitPage, { generateMetadata } from "@/app/toolkit/page";
-import { TOOLKIT, missingToolkitSettings } from "./toolkit";
+import { TOOLKIT, missingToolkitSettings, toolkitSales } from "./toolkit";
 import { findPaidDownloadUrl } from "./toolkit-order";
 
 // The fake Stripe never reaches the network. Signature checks use the real
@@ -124,7 +124,47 @@ describe("checkout", () => {
   });
 });
 
+describe("settings", () => {
+  it("ignore spaces around a value, and count only spaces as missing", () => {
+    setEnv({ ...READY, STRIPE_SECRET_KEY: " sk_test_fake \n" });
+    expect(toolkitSales()?.stripeKey).toBe("sk_test_fake");
+    setEnv({ ...READY, EMAIL_FROM: "  " });
+    expect(missingToolkitSettings()).toEqual(["EMAIL_FROM"]);
+    expect(toolkitSales()).toBeNull();
+  });
+});
+
+describe("checkout order", () => {
+  it("charges $29 once, in cents, and returns to the Toolkit page when cancelled", async () => {
+    await buy();
+    const [order] = createSession.mock.calls[0];
+    expect(order.mode).toBe("payment");
+    expect(order.line_items).toHaveLength(1);
+    expect(order.line_items[0]).toMatchObject({
+      quantity: 1,
+      price_data: { currency: "usd", unit_amount: 2900, product_data: { name: TOOLKIT.name } },
+    });
+    expect(order.cancel_url).toBe("https://site.example/toolkit");
+  });
+
+  it("counts visitors without an address together", async () => {
+    const res = await checkout(new Request("https://site.example/api/checkout", { method: "POST" }));
+    expect(res.status).toBe(200);
+  });
+});
+
 describe("toolkit page", () => {
+  it("offers the waiting list only when addresses can be kept", () => {
+    setEnv(without("TOOLKIT_DOWNLOAD_URL"));
+    expect(renderToStaticMarkup(<ToolkitPage />)).not.toContain("Email address");
+    setEnv({ ...without("TOOLKIT_DOWNLOAD_URL"), SUBSCRIBER_STORE: "file" });
+    expect(renderToStaticMarkup(<ToolkitPage />)).toContain("Email address");
+  });
+
+  it("names the price in the description once it is for sale", () => {
+    expect(generateMetadata().description).toContain("One payment, $29.");
+  });
+
   it("offers no purchase and promises no delivery until it is for sale", () => {
     setEnv(without("TOOLKIT_DOWNLOAD_URL"));
     const html = renderToStaticMarkup(<ToolkitPage />);
@@ -193,6 +233,7 @@ describe("stripe webhook", () => {
 
   it("ignores other products and other events", async () => {
     expect((await webhook(stripeEvent({ ...PAID, metadata: { product: "other" } }))).status).toBe(200);
+    expect((await webhook(stripeEvent({ ...PAID, metadata: null }))).status).toBe(200);
     expect((await webhook(stripeEvent(PAID, { type: "charge.refunded" }))).status).toBe(200);
     expect(fakeFetch).not.toHaveBeenCalled();
   });
@@ -201,6 +242,29 @@ describe("stripe webhook", () => {
     fakeFetch.mockImplementation(async () => Response.json({}, { status: 500 }));
     expect((await webhook(stripeEvent(PAID))).status).toBe(500);
     expect((await webhook(stripeEvent({ ...PAID, customer_details: null }))).status).toBe(500);
+  });
+
+  it("asks Stripe to retry when the email provider cannot be reached", async () => {
+    fakeFetch.mockRejectedValue(new TypeError("fetch failed"));
+    expect((await webhook(stripeEvent(PAID))).status).toBe(500);
+  });
+
+  it("marks a repeated event as the same email, so the buyer gets one", async () => {
+    await webhook(stripeEvent(PAID));
+    await webhook(stripeEvent(PAID));
+    const keys = fakeFetch.mock.calls.map(([, init]) => init.headers["Idempotency-Key"]);
+    expect(keys).toEqual(["toolkit-cs_test_1", "toolkit-cs_test_1"]);
+  });
+
+  it("refuses an event that was changed after signing", async () => {
+    const signed = stripeEvent({ ...PAID, payment_status: "unpaid" });
+    const changed = new Request(signed.url, {
+      method: "POST",
+      headers: signed.headers,
+      body: (await signed.text()).replace("unpaid", "paid"),
+    });
+    expect((await webhook(changed)).status).toBe(400);
+    expect(fakeFetch).not.toHaveBeenCalled();
   });
 
   it("asks Stripe to retry when delivery is not configured", async () => {
@@ -222,9 +286,16 @@ describe("order page lookup", () => {
     expect(await findPaidDownloadUrl("cs_test_1")).toBeNull();
   });
 
+  it("gives nothing while the Toolkit is not for sale", async () => {
+    setEnv(without("RESEND_API_KEY"));
+    expect(await findPaidDownloadUrl("cs_test_1")).toBeNull();
+    expect(retrieveSession).not.toHaveBeenCalled();
+  });
+
   it("does not ask Stripe about a missing or malformed order id", async () => {
     expect(await findPaidDownloadUrl(undefined)).toBeNull();
     expect(await findPaidDownloadUrl("../customers")).toBeNull();
+    expect(await findPaidDownloadUrl(["cs_test_1", "cs_test_2"])).toBeNull();
     expect(retrieveSession).not.toHaveBeenCalled();
   });
 });

@@ -68,12 +68,17 @@ here so that a green run means something.
 
 - **TG-19** — Tests sit beside the code they test: `calc.ts` has
   `calc.test.ts`, a route has `route.test.ts` in its folder.
-- **TG-20** — `jest.config.ts` runs TypeScript tests in the `node` environment.
-  There is no browser environment: page output is checked with
-  `renderToStaticMarkup`, as in `src/lib/toolkit.test.tsx`.
+- **TG-20**: `jest.config.ts` runs TypeScript tests in the `node` environment.
+  Page output is checked with `renderToStaticMarkup`, as in
+  `src/app/page.test.tsx`. A test that types or clicks starts with
+  `/** @jest-environment jsdom */` and uses `@testing-library/react`, as in
+  `src/components/SubscribeForm.test.tsx`.
 - **TG-21** — Reuse the fakes that exist. `src/lib/toolkit.test.tsx` fakes
   Stripe's network calls but keeps its real signature check, and replaces
   `fetch` for email; `src/app/api/subscribe/route.test.ts` does the same for
   the sign-up store. Settings are replaced per test and restored after.
 - **TG-22** — A new or changed function in `src/lib/calc.ts` is tested with a
   worked example, its edges and invalid input.
+- **TG-23**: CI runs `npm run test:coverage`, which counts every file in `src/`
+  and fails below `coverageThreshold` in `jest.config.ts`. Raise the threshold
+  when coverage grows; never lower it.

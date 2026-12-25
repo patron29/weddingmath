@@ -1,4 +1,5 @@
 import {
+  DEFAULT_ALLOCATION,
   allocateBudget,
   compareQuotes,
   costPerGuest,
@@ -121,5 +122,59 @@ describe("compareQuotes", () => {
 
   it("rejects a quote below zero", () => {
     expect(() => compareQuotes(30000, { cake: -1 })).toThrow(RangeError);
+  });
+});
+
+describe("edges of the formulas", () => {
+  it("has typical shares that add up to 100", () => {
+    expect(DEFAULT_ALLOCATION.reduce((sum, c) => sum + c.pct, 0)).toBe(100);
+  });
+
+  it("puts the leftover cents of a split in the buffer", () => {
+    // Of 100.05 the shares round to 45.02, 12.01, 9, 7, 8, 3, 3 and 4 = 91.03, which leaves 9.02.
+    const lines = allocateBudget(100.05);
+    expect(lines.map((l) => l.amount)).toEqual([45.02, 12.01, 9, 7, 8, 3, 3, 4, 9.02]);
+  });
+
+  it("splits a budget of zero into zeros", () => {
+    expect(allocateBudget(0).every((l) => l.amount === 0)).toBe(true);
+  });
+
+  it("rounds the cost per guest to the cent", () => {
+    expect(costPerGuest(1000, 3)).toBe(333.33);
+  });
+
+  it("taxes the service charge too", () => {
+    // 1000 + 10% = 1100, and 10% of that is 110.
+    const r = venueQuote({ rentalFee: 1000, cateringPerGuest: 0, guests: 1, servicePct: 10, taxPct: 10 });
+    expect(r).toEqual({ catering: 0, subtotal: 1000, service: 100, tax: 110, total: 1210, perGuest: 1210 });
+  });
+
+  it("needs nothing more when exactly the goal is saved", () => {
+    expect(savingsPlan({ goal: 5000, alreadySaved: 5000, months: 1 })).toEqual({ remaining: 0, perMonth: 0, perWeek: 0 });
+  });
+});
+
+describe("invalid input", () => {
+  it.each([NaN, Infinity])("is refused by the split: %p", (budget) => {
+    expect(() => allocateBudget(budget)).toThrow(RangeError);
+  });
+
+  it("is refused by the cost per guest", () => {
+    expect(() => costPerGuest(-1, 10)).toThrow(RangeError);
+    expect(() => costPerGuest(1000, 1.5)).toThrow(RangeError);
+  });
+
+  const venue = { rentalFee: 1000, cateringPerGuest: 50, guests: 10, servicePct: 20, taxPct: 8 };
+  it.each([{ rentalFee: -1 }, { cateringPerGuest: -1 }, { servicePct: -1 }, { taxPct: NaN }, { guests: 0 }, { guests: 1.5 }])(
+    "is refused by the venue quote: %p",
+    (wrong) => {
+      expect(() => venueQuote({ ...venue, ...wrong })).toThrow(RangeError);
+    }
+  );
+
+  const plan = { goal: 1000, alreadySaved: 0, months: 10 };
+  it.each([{ goal: -1 }, { alreadySaved: -1 }, { months: 1.5 }])("is refused by the savings plan: %p", (wrong) => {
+    expect(() => savingsPlan({ ...plan, ...wrong })).toThrow(RangeError);
   });
 });
