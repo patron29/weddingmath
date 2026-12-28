@@ -20,13 +20,13 @@ export const metadata: Metadata = {
   // "./" resolves to each page's own path.
   alternates: { canonical: "./" },
   title: {
-    default: "WeddingMath — Wedding Budget Calculators",
+    default: "WeddingMath: Wedding Budget Calculators",
     template: "%s | WeddingMath",
   },
   description:
     "Free wedding budget calculators: budget breakdown, true venue cost with service and tax, and a savings plan. Plus the Wedding Budget Toolkit.",
   openGraph: {
-    title: "WeddingMath — Wedding Budget Calculators",
+    title: "WeddingMath: Wedding Budget Calculators",
     description:
       "Know your true venue total, per-guest cost, and monthly savings target before you sign another contract.",
     type: "website",

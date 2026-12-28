@@ -6,9 +6,9 @@ import { signupsOpen } from "@/lib/subscribers";
 import { toolkitSales } from "@/lib/toolkit";
 
 export const metadata = {
-  title: "WeddingMath — Wedding Budget Calculators",
+  title: "WeddingMath: Wedding Budget Calculators",
   description:
-    "Free wedding budget calculators: budget breakdown, true venue cost with service and tax, and a savings plan that gets you there. Plain numbers, no spreadsheets required.",
+    "Free wedding budget calculators: budget breakdown, true venue cost with service and tax, and a monthly savings plan. No spreadsheets required.",
 };
 
 export default function HomePage() {
@@ -19,7 +19,8 @@ export default function HomePage() {
         <div className="wrap pt-8 pb-12 md:pt-14 md:pb-16">
           <h1 className="max-w-3xl text-[min(3rem,12.3vw)] md:text-7xl">A wedding budget you can actually follow.</h1>
           <p className="mt-4 mb-8 max-w-2xl text-lg md:mb-10 md:text-xl">
-            Average budgets hide the fees that blow them up. WeddingMath shows the true venue total, the per-guest cost, and the monthly savings that get you there.
+            WeddingMath shows the true venue total with fees, the per-guest cost, and how much to save
+            each month.
           </p>
           <BudgetCalculator />
           {signupsOpen() && (
@@ -31,7 +32,7 @@ export default function HomePage() {
       </section>
 
       <section className="wrap py-14 md:py-20">
-        <h2 className="mb-6 text-4xl">Four numbers, zero surprises</h2>
+        <h2 className="mb-6 text-4xl">Four numbers for your budget</h2>
         <CalculatorList />
       </section>
 
@@ -43,7 +44,7 @@ export default function HomePage() {
             {onSale ? "One payment, yours forever." : "Not on sale yet."}
           </p>
           <Link href="/toolkit" className="btn mt-7">
-            {onSale ? "See the Toolkit — $29" : "Preview the Toolkit"}
+            {onSale ? "See the Toolkit ($29)" : "Preview the Toolkit"}
           </Link>
         </div>
       </section>

@@ -11,6 +11,7 @@ Changed, Deprecated, Removed, Fixed or Security.
 
 ### Changed
 
+- Plainer wording on the home, calculator and toolkit pages.
 - New design for every page, built around where the budget goes. The calculator comes
   first and its answer is drawn as well as written.
 
