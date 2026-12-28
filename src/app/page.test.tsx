@@ -38,7 +38,7 @@ describe("home page", () => {
 
   it("shows the price once the Toolkit is for sale", () => {
     const html = home(FOR_SALE);
-    expect(html).toMatch(/See the Toolkit .* \$29/);
+    expect(html).toContain("See the Toolkit ($29)");
     expect(html).not.toContain("Not on sale yet.");
   });
 

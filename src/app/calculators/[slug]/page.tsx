@@ -25,10 +25,10 @@ const CALCS: Record<string, CalcDef> = {
     description:
       "Split a wedding budget into realistic categories and see the cost per guest. Free and instant.",
     intro:
-      "Budgets fail category by category, not all at once. This split follows what couples actually spend, so you can spot the bucket that needs trimming before quotes arrive.",
+      "This split follows what couples actually spend, so you can spot the category that needs trimming before quotes arrive.",
     how: [
-      "Venue and catering take the largest share — usually close to half the day.",
-      "A real buffer line is non-negotiable; surprises are a category, not an accident.",
+      "Venue and catering take the largest share, usually close to half of the budget.",
+      "Always keep a buffer line for surprises.",
       "Per-guest cost is the fastest sanity check against venues you are touring.",
     ],
     Component: BudgetCalculator,
@@ -38,11 +38,11 @@ const CALCS: Record<string, CalcDef> = {
     description:
       "Calculate the real cost of a wedding venue: rental, catering, service charge, and tax included.",
     intro:
-      "The brochure price is never the venue price. Service charges of 18-22% and tax apply on top, and they apply to the catering too. This is the number to compare venues with.",
+      "The brochure price is not the full venue price. Service charges of 18-22% and tax apply on top, and they apply to the catering too. This is the number to compare venues with.",
     how: [
       "Catering scales with the guest list; the rental fee does not.",
       "Service charge is calculated on rental plus catering.",
-      "Tax then applies to that subtotal in most jurisdictions — check yours.",
+      "Tax then applies to that subtotal in most jurisdictions, so check yours.",
     ],
     Component: VenueCalculator,
   },
@@ -51,7 +51,7 @@ const CALCS: Record<string, CalcDef> = {
     description:
       "How much to save per month to fund a wedding budget by the date, based on what you have already saved.",
     intro:
-      "A goal without a monthly number is a wish. Enter the budget, what is saved, and the months left — the plan is the division.",
+      "Enter the budget, what you have saved, and the months left to see how much to save each month.",
     how: [
       "Remaining is the goal minus what you have already saved.",
       "Divide by the months left for the monthly target.",

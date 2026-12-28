@@ -27,7 +27,8 @@ export default function ToolkitPage() {
         <div className="wrap pt-8 pb-12 md:pt-14 md:pb-16">
           <h1 className="max-w-3xl text-[min(3rem,12.3vw)] md:text-7xl">The Wedding Budget Toolkit</h1>
           <p className="mt-4 max-w-2xl text-lg md:text-xl">
-            The calculators give you the numbers. The Toolkit is the working files that keep those numbers true for the next twelve months.
+            The Toolkit is the set of worksheets that keep your numbers up to date for the next twelve
+            months.
           </p>
         </div>
       </div>
