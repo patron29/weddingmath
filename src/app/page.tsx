@@ -16,13 +16,18 @@ export default function HomePage() {
   return (
     <>
       <section className="bg-field text-on-field">
-        <div className="wrap pt-8 pb-12 md:pt-14 md:pb-16">
-          <h1 className="max-w-3xl text-[min(3rem,12.3vw)] md:text-7xl">A wedding budget you can actually follow.</h1>
-          <p className="mt-4 mb-8 max-w-2xl text-lg md:mb-10 md:text-xl">
-            WeddingMath shows the true venue total with fees, the per-guest cost, and how much to save
-            each month.
-          </p>
-          <BudgetCalculator />
+        <div className="wrap pt-6 pb-12 md:pt-10 md:pb-16">
+          <BudgetCalculator
+            intro={
+              <>
+                <h1 className="text-[min(3rem,12.3vw)] lg:text-6xl">A wedding budget you can actually follow.</h1>
+                <p className="mt-4 mb-8 text-lg">
+                WeddingMath shows the true venue total with fees, the per-guest cost, and how much to save
+                each month.
+                </p>
+              </>
+            }
+          />
           {signupsOpen() && (
             <div className="mt-10">
               <SubscribeForm source="hero" />

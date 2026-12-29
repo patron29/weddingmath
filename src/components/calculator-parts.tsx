@@ -5,20 +5,25 @@ import { ShareNumbers } from "@/components/ShareNumbers";
 import type { Share } from "@/components/use-numbers";
 import { formatUsd } from "@/lib/calc";
 
-/** Inputs beside the answer; the answer comes second on a phone. */
+/** The page's heading and the inputs beside the answer; the answer comes last on a phone. */
 export function CalculatorLayout({
+  intro,
   fields,
   share,
   children,
 }: {
+  intro?: React.ReactNode;
   fields: React.ReactNode;
   share: Share;
   children: React.ReactNode;
 }) {
   return (
-    <div className="grid gap-7 md:grid-cols-2 md:gap-10">
-      <div className="grid min-w-0 grid-cols-2 content-start gap-x-4 gap-y-5">{fields}</div>
-      <div className="min-w-0 rounded-2xl bg-ink p-5 text-white sm:p-7">
+    <div className="grid gap-7 md:grid-cols-2 md:items-start md:gap-12">
+      <div className="min-w-0">
+        {intro}
+        <div className="grid grid-cols-2 gap-x-4 gap-y-5">{fields}</div>
+      </div>
+      <div className="min-w-0 rounded-2xl bg-ink p-5 text-white sm:p-7 md:sticky md:top-6">
         {children}
         <ShareNumbers {...share} />
       </div>

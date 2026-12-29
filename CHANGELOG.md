@@ -11,6 +11,9 @@ Changed, Deprecated, Removed, Fixed or Security.
 
 ### Changed
 
+- On a wide screen the headline and the inputs sit beside the answer, so the result shows
+  without scrolling, and it stays in view while you fill in a long form.
+- A button that cannot be used yet is grey instead of faded.
 - Plainer wording on the home, calculator and toolkit pages.
 - New design for every page, built around where the budget goes. The calculator comes
   first and its answer is drawn as well as written.

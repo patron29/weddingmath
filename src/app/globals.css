@@ -1,3 +1,4 @@
+/* Hallmark v2.0.0: a working calculator is the hero; one field colour, one dark answer panel. */
 @import "tailwindcss";
 
 /* One set of names in HostMath, OfferMath and WeddingMath; the values differ.
@@ -21,6 +22,11 @@
 @theme inline {
   --font-sans: var(--font-body);
   --font-display: var(--font-heading);
+}
+
+html,
+body {
+  overflow-x: clip;
 }
 
 body {
@@ -79,7 +85,10 @@ input[type="number"]::-webkit-inner-spin-button {
   }
 
   .btn:disabled {
-    opacity: 0.6;
+    background: var(--color-line);
+    color: var(--color-ink);
+    cursor: not-allowed;
+    text-decoration: none;
   }
 
   .link {
