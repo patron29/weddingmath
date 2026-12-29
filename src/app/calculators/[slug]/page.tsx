@@ -16,7 +16,7 @@ interface CalcDef {
   description: string;
   intro: string;
   how: string[];
-  Component: () => React.JSX.Element;
+  Component: (props: { intro?: React.ReactNode }) => React.JSX.Element;
 }
 
 const CALCS: Record<string, CalcDef> = {
@@ -105,9 +105,14 @@ export default async function CalculatorPage({
           <Link href="/calculators" className="link inline-flex min-h-11 items-center">
             All calculators
           </Link>
-          <h1 className="mt-2 max-w-4xl text-4xl md:text-6xl">{calc.title}</h1>
-          <p className="mt-4 mb-8 max-w-3xl text-lg md:mb-10">{calc.intro}</p>
-          <Component />
+          <Component
+            intro={
+              <>
+                <h1 className="mt-2 text-4xl lg:text-5xl">{calc.title}</h1>
+                <p className="mt-4 mb-8 text-lg">{calc.intro}</p>
+              </>
+            }
+          />
         </div>
       </div>
       <div className="wrap grid gap-14 py-14 md:gap-20 md:py-20">

@@ -29,8 +29,8 @@ export function CalculatorList({ except }: { except?: string }) {
     <ul className="border-t border-line">
       {CALCS.filter((c) => c.href !== except).map((c) => (
         <li key={c.href} className="border-b border-line">
-          <Link href={c.href} className="group block py-5 md:grid md:grid-cols-[2fr_3fr] md:gap-8">
-            <span className="block text-xl font-semibold underline-offset-4 group-hover:underline">{c.title}</span>
+          <Link href={c.href} className="group block py-5 md:grid md:grid-cols-[2fr_3fr] md:items-baseline md:gap-8 md:py-6">
+            <span className="font-display block text-2xl underline-offset-4 group-hover:underline">{c.title}</span>
             <span className="block text-muted">{c.body}</span>
           </Link>
         </li>

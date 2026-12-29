@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { Answer, CalculatorLayout, Field, Note, Parts, Row } from "@/components/calculator-parts";
 import {
   allocateBudget,
@@ -14,7 +14,7 @@ import {
 } from "@/lib/calc";
 import { useNumbers } from "@/components/use-numbers";
 
-export function BudgetCalculator() {
+export function BudgetCalculator({ intro }: { intro?: ReactNode }) {
   const { values, set, share } = useNumbers({ budget: 30000, guests: 120 });
   const { budget, guests } = values;
   const lines = useMemo(() => {
@@ -33,6 +33,7 @@ export function BudgetCalculator() {
   }, [budget, guests]);
   return (
     <CalculatorLayout
+      intro={intro}
       share={share}
       fields={
         <>
@@ -72,7 +73,7 @@ export function BudgetCalculator() {
   );
 }
 
-export function VenueCalculator() {
+export function VenueCalculator({ intro }: { intro?: ReactNode }) {
   const { values, set, share } = useNumbers({ fee: 5000, perGuest: 85, guests: 120, service: 20, tax: 8 });
   const { fee, perGuest, guests, service, tax } = values;
   const r = useMemo(() => {
@@ -90,6 +91,7 @@ export function VenueCalculator() {
   }, [fee, perGuest, guests, service, tax]);
   return (
     <CalculatorLayout
+      intro={intro}
       share={share}
       fields={
         <>
@@ -122,7 +124,7 @@ export function VenueCalculator() {
   );
 }
 
-export function SavingsCalculator() {
+export function SavingsCalculator({ intro }: { intro?: ReactNode }) {
   const { values, set, share } = useNumbers({ goal: 30000, saved: 5000, months: 14 });
   const { goal, saved, months } = values;
   const r = useMemo(() => {
@@ -138,6 +140,7 @@ export function SavingsCalculator() {
   }, [goal, saved, months]);
   return (
     <CalculatorLayout
+      intro={intro}
       share={share}
       fields={
         <>
@@ -171,7 +174,7 @@ export function SavingsCalculator() {
 const QUOTED = DEFAULT_ALLOCATION.filter((c) => c.key !== "buffer");
 const NO_QUOTES = Object.fromEntries(QUOTED.map((c) => [c.key, NaN]));
 
-export function QuoteCalculator() {
+export function QuoteCalculator({ intro }: { intro?: ReactNode }) {
   const { values, set, share } = useNumbers<Record<string, number>>({ budget: 30000, ...NO_QUOTES });
   const { budget, ...quotes } = values;
   let r = null;
@@ -187,6 +190,7 @@ export function QuoteCalculator() {
   const onBudget = r !== null && Math.abs(r.left) < 0.5;
   return (
     <CalculatorLayout
+      intro={intro}
       share={share}
       fields={
         <>
