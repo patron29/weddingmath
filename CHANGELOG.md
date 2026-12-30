@@ -35,6 +35,7 @@ Changed, Deprecated, Removed, Fixed or Security.
 
 ### Added
 
+- Links to the site show a picture when shared.
 - Tests for every page, component, API route and function in `src/`. CI fails when test
   coverage drops below the limits in `jest.config.ts`.
 - **Quote Comparison** calculator: real quotes next to the typical split of the budget.
